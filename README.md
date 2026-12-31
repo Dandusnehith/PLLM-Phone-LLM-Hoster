@@ -412,9 +412,8 @@ limitations under the License.
 
 ## 🔗 Links
 
-- **GitHub**: https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster
+- **GitHub**: https://github.com/Dandusnehith
 - **Issues**: https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/issues
-- **Discussions**: https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/discussions
 
 ---
 
