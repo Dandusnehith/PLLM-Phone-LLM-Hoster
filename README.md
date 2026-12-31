@@ -1,7 +1,6 @@
 # PLLM — Phone LLM Hoster
 
 <div align="center">
-  <br/>
   <h3>Your Phone. Your Models. Your AI Infrastructure.</h3>
   <p><strong>Transform your Android device into a local AI inference server</strong></p>
 </div>
