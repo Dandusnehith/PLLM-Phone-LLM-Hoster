@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_name">PLLM</string>
+    <string name="app_full_name">Phone LLM Hoster</string>
+    <string name="tagline">Your Phone. Your Models. Your AI Infrastructure.</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_models">Models</string>
+    <string name="nav_studio">AI Studio</string>
+    <string name="nav_server">Server</string>
+    <string name="nav_connections">Connections</string>
+    <string name="nav_performance">Performance</string>
+    <string name="nav_automations">Automations</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">PLLM Dashboard</string>
+    <string name="dashboard_subtitle">Local AI Infrastructure</string>
+    <string name="server_status">Server Status</string>
+    <string name="current_model">Current Model</string>
+    <string name="inference_speed">Inference Speed</string>
+    <string name="device_health">Device Health</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="recent_activity">Recent Activity</string>
+
+    <!-- Model Center -->
+    <string name="models_title">Model Center</string>
+    <string name="models_discover">Discover</string>
+    <string name="models_installed">Installed</string>
+    <string name="models_downloads">Downloads</string>
+    <string name="models_collections">Collections</string>
+    <string name="models_favorites">Favorites</string>
+    <string name="models_import">Import</string>
+    <string name="search_models">Search models…</string>
+    <string name="download_model">Download</string>
+    <string name="delete_model">Delete</string>
+    <string name="model_compatibility">Compatibility</string>
+    <string name="model_size">Size</string>
+    <string name="model_quantization">Quantization</string>
+    <string name="model_architecture">Architecture</string>
+    <string name="model_context">Context</string>
+
+    <!-- AI Studio -->
+    <string name="studio_title">AI Studio</string>
+    <string name="studio_chat">Chat</string>
+    <string name="studio_history">History</string>
+    <string name="studio_settings">Settings</string>
+    <string name="studio_system_prompt">System Prompt</string>
+    <string name="studio_new_chat">New Chat</string>
+    <string name="studio_send">Send</string>
+    <string name="studio_stop">Stop</string>
+    <string name="studio_regenerate">Regenerate</string>
+    <string name="studio_copy">Copy</string>
+    <string name="studio_edit">Edit</string>
+    <string name="studio_delete">Delete</string>
+    <string name="studio_clear_history">Clear History</string>
+
+    <!-- Server -->
+    <string name="server_title">PLLM Server</string>
+    <string name="server_start">Start Server</string>
+    <string name="server_stop">Stop Server</string>
+    <string name="server_restart">Restart Server</string>
+    <string name="server_port">Port</string>
+    <string name="server_bind_address">Bind Address</string>
+    <string name="server_api_key">API Key</string>
+    <string name="server_copy_key">Copy Key</string>
+    <string name="server_regenerate_key">Regenerate Key</string>
+    <string name="server_local_url">Local URL</string>
+    <string name="server_lan_url">LAN URL</string>
+    <string name="server_uptime">Uptime</string>
+    <string name="server_connections">Active Connections</string>
+    <string name="server_requests">Total Requests</string>
+    <string name="server_logs">Server Logs</string>
+    <string name="server_log_level">Log Level</string>
+    <string name="server_max_concurrent">Max Concurrent Requests</string>
+    <string name="server_request_timeout">Request Timeout (ms)</string>
+
+    <!-- Connections -->
+    <string name="connections_title">Connections</string>
+    <string name="connections_endpoint">API Endpoint</string>
+    <string name="connections_model">Model</string>
+    <string name="connections_api_key">API Key</string>
+    <string name="connections_test">Test Connection</string>
+    <string name="connections_clients">Connected Clients</string>
+    <string name="connections_opencode">OpenCode Config</string>
+    <string name="connections_python">Python SDK Config</string>
+    <string name="connections_vscode">VS Code Config</string>
+    <string name="connections_copy">Copy</string>
+    <string name="connections_qr">QR Code</string>
+    <string name="connections_diagnostics">Diagnostics</string>
+
+    <!-- Performance -->
+    <string name="performance_title">Performance Lab</string>
+    <string name="performance_live">Live Monitoring</string>
+    <string name="performance_benchmarks">Benchmarks</string>
+    <string name="performance_history">History</string>
+    <string name="performance_profiles">Profiles</string>
+    <string name="performance_cpu">CPU Usage</string>
+    <string name="performance_memory">Memory Usage</string>
+    <string name="performance_battery">Battery</string>
+    <string name="performance_temperature">Temperature</string>
+    <string name="performance_tokens_per_sec">Tokens/sec</string>
+    <string name="performance_run_benchmark">Run Benchmark</string>
+    <string name="benchmark_model_load">Model Load</string>
+    <string name="benchmark_short_prompt">Short Prompt</string>
+    <string name="benchmark_long_prompt">Long Prompt</string>
+    <string name="benchmark_generation">Token Generation</string>
+    <string name="benchmark_context">Context Performance</string>
+    <string name="benchmark_sustained">Sustained Inference</string>
+    <string name="benchmark_server">Server Request</string>
+
+    <!-- Automations -->
+    <string name="automations_title">Automations</string>
+    <string name="automations_rules">Rules</string>
+    <string name="automations_triggers">Triggers</string>
+    <string name="automations_actions">Actions</string>
+    <string name="automations_history">History</string>
+    <string name="automations_new_rule">New Rule</string>
+    <string name="trigger_model_downloaded">Model Downloaded</string>
+    <string name="trigger_server_stopped">Server Stopped</string>
+    <string name="trigger_low_storage">Low Storage</string>
+    <string name="trigger_thermal_throttle">Thermal Throttle</string>
+    <string name="trigger_memory_pressure">Memory Pressure</string>
+    <string name="trigger_schedule">Schedule</string>
+    <string name="action_notify">Send Notification</string>
+    <string name="action_unload_model">Unload Model</string>
+    <string name="action_limit_requests">Limit Requests</string>
+    <string name="action_apply_profile">Apply Profile</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_inference">Inference</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_about">About</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_auto_start">Auto-start Server</string>
+    <string name="settings_keep_screen_on">Keep Screen On</string>
+    <string name="settings_haptic_feedback">Haptic Feedback</string>
+    <string name="settings_default_threads">Default Threads</string>
+    <string name="settings_default_context">Default Context Length</string>
+    <string name="settings_default_gpu_layers">Default GPU Layers</string>
+    <string name="settings_download_path">Download Path</string>
+    <string name="settings_max_storage">Max Storage for Models</string>
+    <string name="settings_analytics">Analytics</string>
+    <string name="settings_crash_reporting">Crash Reporting</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_build">Build</string>
+    <string name="settings_licenses">Licenses</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+
+    <!-- Status -->
+    <string name="status_running">Running</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_stopping">Stopping…</string>
+    <string name="status_loading">Loading…</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_error">Error</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_connecting">Connecting…</string>
+
+    <!-- Compatibility -->
+    <string name="compat_compatible">Compatible</string>
+    <string name="compat_marginal">Marginal</string>
+    <string name="compat_incompatible">Incompatible</string>
+    <string name="compat_offload">Requires Offload</string>
+    <string name="compat_unknown">Unknown</string>
+
+    <!-- Actions -->
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_save">Save</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+
+    <!-- Empty States -->
+    <string name="empty_no_models">No models installed</string>
+    <string name="empty_no_downloads">No active downloads</string>
+    <string name="empty_no_history">No chat history</string>
+    <string name="empty_no_benchmarks">No benchmarks run</string>
+    <string name="empty_no_automations">No automation rules</string>
+    <string name="empty_no_activity">No recent activity</string>
+    <string name="empty_tap_to_add">Tap + to add</string>
+
+    <!-- Errors -->
+    <string name="error_generic">An error occurred</string>
+    <string name="error_network">Network error</string>
+    <string name="error_storage">Storage error</string>
+    <string name="error_model_load">Failed to load model</string>
+    <string name="error_model_download">Failed to download model</string>
+    <string name="error_server_start">Failed to start server</string>
+    <string name="error_permission">Permission denied</string>
+    <string name="error_not_supported">Not supported on this device</string>
+
+    <!-- Download Status -->
+    <string name="download_pending">Pending</string>
+    <string name="download_downloading">Downloading…</string>
+    <string name="download_paused">Paused</string>
+    <string name="download_completed">Completed</string>
+    <string name="download_failed">Failed</string>
+    <string name="download_verifying">Verifying…</string>
+
+    <!-- Units -->
+    <string name="unit_tokens_per_sec">tok/s</string>
+    <string name="unit_mb">MB</string>
+    <string name="unit_gb">GB</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_percent">%</string>
+    <string name="unit_celsius">°C</string>
+
+    <!-- Accessibility -->
+    <string name="a11y_dashboard">Dashboard screen</string>
+    <string name="a11y_models">Models screen</string>
+    <string name="a11y_studio">AI Studio screen</string>
+    <string name="a11y_server">Server screen</string>
+    <string name="a11y_connections">Connections screen</string>
+    <string name="a11y_performance">Performance screen</string>
+    <string name="a11y_automations">Automations screen</string>
+    <string name="a11y_settings">Settings screen</string>
+    <string name="a11y_server_status">Server status indicator</string>
+    <string name="a11y_model_card">Model card for %s</string>
+    <string name="a11y_chat_message">Message from %s</string>
+</resources>
