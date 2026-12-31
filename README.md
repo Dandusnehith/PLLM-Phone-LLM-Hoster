@@ -1,7 +1,7 @@
 # PLLM — Phone LLM Hoster
 
 <div align="center">
-  <img src="docs/assets/logo.png" alt="PLLM Logo" width="200"/>
+  <img src="/blob/main/docs/assets/logo.png" alt="PLLM Logo" width="200"/>
   <br/>
   <h3>Your Phone. Your Models. Your AI Infrastructure.</h3>
   <p><strong>Transform your Android device into a local AI inference server</strong></p>
