@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 // Navigation Icons
 val Dashboard = Icons.Filled.Dashboard
-val Models = Icons.Filed.Psychology
+val Models = Icons.Filled.Psychology
 val Studio = Icons.Filled.Chat
 val Server = Icons.Filled.Dns
 val Connections = Icons.Filled.Link
@@ -44,94 +44,94 @@ val Info = Icons.Filled.Info
 val Sync = Icons.Filled.Sync
 
 // Model Icons
-val Model = Icons.Filed.SmartToy
-val ModelArchitecture = Icons.Filed.Psychology
-val Quantization = Icons.Filed.Tune
-val Context = Icons.Filed.TextFields
-val Parameters = Icons.Filed.Functions
-val License = Icons.Filed.Gavel
+val Model = Icons.Filled.SmartToy
+val ModelArchitecture = Icons.Filled.Psychology
+val Quantization = Icons.Filled.Tune
+val Context = Icons.Filled.TextFields
+val Parameters = Icons.Filled.Functions
+val License = Icons.Filled.Gavel
 
 // Server Icons
-val ServerRunning = Icons.Filed.PlayCircle
-val ServerStopped = Icons.Filed.StopCircle
-val ServerRestart = Icons.Filed.RestartAlt
-val Port = Icons.Filed.Router
-val ApiKey = Icons.Filed.Key
-val Url = Icons.Filed.Link
-val Logs = Icons.Filed.Terminal
-val Clients = Icons.Filed.People
+val ServerRunning = Icons.Filled.PlayCircle
+val ServerStopped = Icons.Filled.StopCircle
+val ServerRestart = Icons.Filled.RestartAlt
+val Port = Icons.Filled.Router
+val ApiKey = Icons.Filled.Key
+val Url = Icons.Filled.Link
+val Logs = Icons.Filled.Terminal
+val Clients = Icons.Filled.People
 
 // Performance Icons
-val Cpu = Icons.Filed.Memory
-val Memory = Icons.Filed.Storage
-val Battery = Icons.Filed.BatteryFull
-val Temperature = Icons.Filed.Thermostat
-val Speed = Icons.Filed.Speed
-val Chart = Icons.Filed.BarChart
-val TrendingUp = Icons.Filed.TrendingUp
-val TrendingDown = Icons.Filed.TrendingDown
+val Cpu = Icons.Filled.Memory
+val Memory = Icons.Filled.Storage
+val Battery = Icons.Filled.BatteryFull
+val Temperature = Icons.Filled.Thermostat
+val Speed = Icons.Filled.Speed
+val Chart = Icons.Filled.BarChart
+val TrendingUp = Icons.Filled.TrendingUp
+val TrendingDown = Icons.Filled.TrendingDown
 
 // Connection Icons
-val OpenCode = Icons.Filed.Code
-val Python = Icons.Filed.Laptop
-val VsCode = Icons.Filed.DesktopWindows
-val QrCode = Icons.Filed.QrCode
-val Test = Icons.Filed.BugReport
-val Diagnostics = Icons.Filed.MedicalServices
+val OpenCode = Icons.Filled.Code
+val Python = Icons.Filled.Laptop
+val VsCode = Icons.Filled.DesktopWindows
+val QrCode = Icons.Filled.QrCode
+val Test = Icons.Filled.BugReport
+val Diagnostics = Icons.Filled.MedicalServices
 
 // Automation Icons
-val Trigger = Icons.Filed.Flag
-val Action = Icons.Filed.FlashOn
-val Schedule = Icons.Filed.Schedule
-val Notify = Icons.Filed.Notifications
-val Rule = Icons.Filed.Rule
+val Trigger = Icons.Filled.Flag
+val Action = Icons.Filled.FlashOn
+val Schedule = Icons.Filled.Schedule
+val Notify = Icons.Filled.Notifications
+val Rule = Icons.Filled.Rule
 
 // General Icons
-val Folder = Icons.Filed.Folder
-val File = Icons.Filed.InsertDriveFile
-val Cloud = Icons.Filed.CloudDownload
-val Device = Icons.Filed.PhoneAndroid
-val Screen = Icons.Filed.ScreenLockPortrait
-val Hinge = Icons.Filed.FoldableDevice
-val FlexMode = Icons.Filed.Tablet
+val Folder = Icons.Filled.Folder
+val File = Icons.Filled.InsertDriveFile
+val Cloud = Icons.Filled.CloudDownload
+val Device = Icons.Filled.PhoneAndroid
+val Screen = Icons.Filled.ScreenLockPortrait
+val Hinge = Icons.Filled.FoldableDevice
+val FlexMode = Icons.Filled.Tablet
 
 // UI Icons
-val ChevronLeft = Icons.Filed.ChevronLeft
-val ChevronRight = Icons.Filed.ChevronRight
-val ChevronUp = Icons.Filed.ChevronUp
-val ChevronDown = Icons.Filed.ChevronDown
-val MoreVert = Icons.Filed.MoreVert
-val MoreHoriz = Icons.Filed.MoreHoriz
-val ExpandMore = Icons.Filed.ExpandMore
-val ExpandLess = Icons.Filed.ExpandLess
+val ChevronLeft = Icons.Filled.ChevronLeft
+val ChevronRight = Icons.Filled.ChevronRight
+val ChevronUp = Icons.Filled.ChevronUp
+val ChevronDown = Icons.Filled.ChevronDown
+val MoreVert = Icons.Filled.MoreVert
+val MoreHoriz = Icons.Filled.MoreHoriz
+val ExpandMore = Icons.Filled.ExpandMore
+val ExpandLess = Icons.Filled.ExpandLess
 
 // Chat Icons
-val User = Icons.Filed.Person
-val Assistant = Icons.Filed.SmartToy
-val System = Icons.Filed.Settings
-val Regenerate = Icons.Filed.Refresh
-val Stop = Icons.Filed.Stop
-val Send = Icons.Filed.Send
-val Attach = Icons.Filed.AttachFile
-val Mic = Icons.Filed.Mic
+val User = Icons.Filled.Person
+val Assistant = Icons.Filled.SmartToy
+val System = Icons.Filled.Settings
+val Regenerate = Icons.Filled.Refresh
+val Stop = Icons.Filled.Stop
+val Send = Icons.Filled.Send
+val Attach = Icons.Filled.AttachFile
+val Mic = Icons.Filled.Mic
 
 // Benchmark Icons
-val Benchmark = Icons.Filed.Speed
-val History = Icons.Filed.History
-val Compare = Icons.Filed.CompareArrows
-val Report = Icons.Filed.Description
+val Benchmark = Icons.Filled.Speed
+val History = Icons.Filled.History
+val Compare = Icons.Filled.CompareArrows
+val Report = Icons.Filled.Description
 
 // Misc
-val Minus = Icons.Filed.Remove
-val Plus = Icons.Filed.Add
-val Eye = Icons.Filed.Visibility
-val EyeOff = Icons.Filed.VisibilityOff
-val Lock = Icons.Filed.Lock
-val Unlock = Icons.Filed.LockOpen
-val Shield = Icons.Filed.Shield
-val Bug = Icons.Filed.BugReport
-val Git = Icons.Filed.Source
-val Globe = Icons.Filed.Public
-val Wifi = Icons.Filed.Wifi
-val Bluetooth = Icons.Filed.Bluetooth
-val Usb = Icons.Filed.Usb
+val Minus = Icons.Filled.Remove
+val Plus = Icons.Filled.Add
+val Eye = Icons.Filled.Visibility
+val EyeOff = Icons.Filled.VisibilityOff
+val Lock = Icons.Filled.Lock
+val Unlock = Icons.Filled.LockOpen
+val Shield = Icons.Filled.Shield
+val Bug = Icons.Filled.BugReport
+val Git = Icons.Filled.Source
+val Globe = Icons.Filled.Public
+val Wifi = Icons.Filled.Wifi
+val Bluetooth = Icons.Filled.Bluetooth
+val Usb = Icons.Filled.Usb

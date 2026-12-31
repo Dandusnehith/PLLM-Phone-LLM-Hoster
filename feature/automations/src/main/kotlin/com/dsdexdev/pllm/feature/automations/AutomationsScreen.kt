@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
 import com.dsdexdev.pllm.core.designsystem.components.StatusType
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
+import com.dsdexdev.pllm.core.designsystem.theme.Typography
 
 /**
  * Automations Screen - User-Controlled Automation Rules
@@ -37,7 +37,7 @@ fun AutomationsScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val colors = pllmColors()
 
-    val selectedTab = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+    val selectedTab = remember { mutableStateOf(0) }
     val tabs = listOf("Rules", "Triggers", "Actions", "History")
 
     Column(
@@ -56,13 +56,13 @@ fun AutomationsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Automations", style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
-                    Text("Automate your AI workflow", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                    Text("Automations", style = Typography.DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                    Text("Automate your AI workflow", style = Typography.BodyMedium, color = colors.textSecondary)
                 }
                 androidx.compose.material3.FloatingActionButton(
                     onClick = { /* create new rule */ }
                 ) {
-                    Icon(BrandIcons.Add, contentDescription = "Add rule")
+                    Icon(androidx.compose.material.icons.filed.Add, contentDescription = "Add rule")
                 }
             }
         }
@@ -84,7 +84,7 @@ fun AutomationsScreen(
                     androidx.compose.material3.FilterChip(
                         selected = isSelected,
                         onClick = { selectedTab.value = index },
-                        label = { Text(tab, style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(tab, style = Typography.LabelMedium) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             containerColor = if (isSelected) colors.purple500 else colors.surfaceCard,
                             selectedContainerColor = colors.purple500,
@@ -112,7 +112,7 @@ fun AutomationsScreen(
 fun RulesTab() {
     val colors = pllmColors()
 
-    androidx.compose.foundation.lazy.LazyColumn(
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -186,7 +186,7 @@ fun AutomationRuleCard(rule: AutomationRule) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(rule.name, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+                        Text(rule.name, style = Typography.TitleMedium, color = colors.textPrimary)
                         StatusIndicator(
                             status = if (rule.isEnabled) StatusType.ACTIVE else StatusType.IDLE,
                             size = 8,
@@ -194,10 +194,10 @@ fun AutomationRuleCard(rule: AutomationRule) {
                             label = if (rule.isEnabled) "Enabled" : "Disabled"
                         )
                     }
-                    Text(rule.description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                    Text(rule.description, style = Typography.BodySmall, color = colors.textSecondary)
                 }
                 androidx.compose.material3.IconButton(onClick = { /* toggle */ }) {
-                    Icon(if (rule.isEnabled) BrandIcons.ToggleOn else BrandIcons.ToggleOff, contentDescription = "Toggle", tint = colors.textTertiary)
+                    Icon(if (rule.isEnabled) androidx.compose.material.icons.filed.ToggleOn else androidx.compose.material.icons.filed.ToggleOff, contentDescription = "Toggle", tint = colors.textTertiary)
                 }
             }
 
@@ -207,10 +207,10 @@ fun AutomationRuleCard(rule: AutomationRule) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                AutomationDetail(label = "Trigger", value = rule.trigger, icon = BrandIcons.Flag)
-                AutomationDetail(label = "Action", value = rule.action, icon = BrandIcons.FlashOn)
-                AutomationDetail(label = "Last Run", value = rule.lastTriggered, icon = BrandIcons.History)
-                AutomationDetail(label = "Count", value = rule.triggerCount.toString(), icon = BrandIcons.Chart)
+                AutomationDetail(label = "Trigger", value = rule.trigger, icon = androidx.compose.material.icons.filed.Flag)
+                AutomationDetail(label = "Action", value = rule.action, icon = androidx.compose.material.icons.filed.FlashOn)
+                AutomationDetail(label = "Last Run", value = rule.lastTriggered, icon = androidx.compose.material.icons.filed.History)
+                AutomationDetail(label = "Count", value = rule.triggerCount.toString(), icon = androidx.compose.material.icons.filed.BarChart)
             }
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
@@ -255,8 +255,8 @@ fun AutomationDetail(label: String, value: String, icon: androidx.compose.ui.gra
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Icon(icon, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+        Text(label, style = Typography.LabelSmall, color = colors.textTertiary)
+        Text(value, style = Typography.BodyMedium, color = colors.textPrimary)
     }
 }
 
@@ -264,19 +264,19 @@ fun AutomationDetail(label: String, value: String, icon: androidx.compose.ui.gra
 fun TriggersTab() {
     val colors = pllmColors()
 
-    androidx.compose.foundation.lazy.LazyColumn(
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(listOf(
-            TriggerType("Model Downloaded", "When a model finishes downloading", BrandIcons.Download),
-            TriggerType("Server Stopped", "When the server stops unexpectedly", BrandIcons.Server),
-            TriggerType("Low Storage", "When available storage drops below threshold", BrandIcons.Warning),
-            TriggerType("Thermal Throttle", "When device temperature exceeds limit", BrandIcons.Temperature),
-            TriggerType("Memory Pressure", "When available RAM is critically low", BrandIcons.Memory),
-            TriggerType("Schedule", "Run at specific times or intervals", BrandIcons.Schedule),
-            TriggerType("Inactivity", "When model hasn't been used for X minutes", BrandIcons.Timer),
-            TriggerType("Connection Lost", "When all clients disconnect", BrandIcons.Link)
+            TriggerType("Model Downloaded", "When a model finishes downloading", androidx.compose.material.icons.filed.Download),
+            TriggerType("Server Stopped", "When the server stops unexpectedly", androidx.compose.material.icons.filed.Dns),
+            TriggerType("Low Storage", "When available storage drops below threshold", androidx.compose.material.icons.filed.Warning),
+            TriggerType("Thermal Throttle", "When device temperature exceeds limit", androidx.compose.material.icons.filed.Thermostat),
+            TriggerType("Memory Pressure", "When available RAM is critically low", androidx.compose.material.icons.filed.Storage),
+            TriggerType("Schedule", "Run at specific times or intervals", androidx.compose.material.icons.filed.Schedule),
+            TriggerType("Inactivity", "When model hasn't been used for X minutes", androidx.compose.material.icons.filed.Timer),
+            TriggerType("Connection Lost", "When all clients disconnect", androidx.compose.material.icons.filed.Link)
         )) { trigger ->
             TriggerCard(trigger = trigger)
         }
@@ -309,8 +309,8 @@ fun TriggerCard(trigger: TriggerType) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(trigger.name, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
-                Text(trigger.description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Text(trigger.name, style = Typography.TitleMedium, color = colors.textPrimary)
+                Text(trigger.description, style = Typography.BodySmall, color = colors.textSecondary)
             }
         }
     }
@@ -326,17 +326,17 @@ data class TriggerType(
 fun ActionsTab() {
     val colors = pllmColors()
 
-    androidx.compose.foundation.lazy.LazyColumn(
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(listOf(
-            ActionType("Send Notification", "Show system notification", BrandIcons.Notify),
-            ActionType("Unload Model", "Free memory by unloading model", BrandIcons.Model),
-            ActionType("Limit Requests", "Reduce concurrent request limit", BrandIcons.Server),
-            ActionType("Apply Profile", "Switch performance profile", BrandIcons.Settings),
-            ActionType("Run Benchmark", "Execute performance benchmark", BrandIcons.Speed),
-            ActionType("Log Event", "Record to activity log", BrandIcons.History)
+            ActionType("Send Notification", "Show system notification", androidx.compose.material.icons.filed.Notifications),
+            ActionType("Unload Model", "Free memory by unloading model", androidx.compose.material.icons.filed.Psychology),
+            ActionType("Limit Requests", "Reduce concurrent request limit", androidx.compose.material.icons.filed.Dns),
+            ActionType("Apply Profile", "Switch performance profile", androidx.compose.material.icons.filed.Settings),
+            ActionType("Run Benchmark", "Execute performance benchmark", androidx.compose.material.icons.filed.Speed),
+            ActionType("Log Event", "Record to activity log", androidx.compose.material.icons.filed.History)
         )) { action ->
             ActionCard(action = action)
         }
@@ -369,8 +369,8 @@ fun ActionCard(action: ActionType) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(action.name, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
-                Text(action.description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Text(action.name, style = Typography.TitleMedium, color = colors.textPrimary)
+                Text(action.description, style = Typography.BodySmall, color = colors.textSecondary)
             }
         }
     }
@@ -394,9 +394,9 @@ fun HistoryTab() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(BrandIcons.History, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(64.dp))
-            Text("No automation history", style = MaterialTheme.typography.titleMedium, color = colors.textSecondary)
-            Text("Triggered actions will appear here", style = MaterialTheme.typography.bodyMedium, color = colors.textTertiary)
+            Icon(androidx.compose.material.icons.filed.History, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(64.dp))
+            Text("No automation history", style = Typography.TitleMedium, color = colors.textSecondary)
+            Text("Triggered actions will appear here", style = Typography.BodyMedium, color = colors.textTertiary)
         }
     }
 }

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
 import com.dsdexdev.pllm.core.designsystem.components.StatusType
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
+import com.dsdexdev.pllm.core.designsystem.theme.Typography
 
 /**
  * Connections Screen - Client Connection Management
@@ -48,8 +48,8 @@ fun ConnectionsScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
             Column {
-                Text("Connections", style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
-                Text("Connect your AI tools to PLLM", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                Text("Connections", style = Typography.DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                Text("Connect your AI tools to PLLM", style = Typography.BodyMedium, color = colors.textSecondary)
             }
         }
 
@@ -92,15 +92,15 @@ fun ConnectionInfoSection(serverState: com.dsdexdev.pllm.server.runtime.ServerSt
             }
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Connection Details", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+            Text("Connection Details", style = Typography.TitleMedium, color = colors.textPrimary)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
 
-            DetailRow(label = "Base URL", value = serverState.localUrl, icon = BrandIcons.Link, onCopy = { copyToClipboard(serverState.localUrl) })
+            DetailRow(label = "Base URL", value = serverState.localUrl, icon = androidx.compose.material.icons.filed.Link, onCopy = { copyToClipboard(serverState.localUrl) })
             if (serverState.lanUrl.isNotBlank()) {
-                DetailRow(label = "LAN URL", value = serverState.lanUrl, icon = BrandIcons.Wifi, onCopy = { copyToClipboard(serverState.lanUrl) })
+                DetailRow(label = "LAN URL", value = serverState.lanUrl, icon = androidx.compose.material.icons.filed.Wifi, onCopy = { copyToClipboard(serverState.lanUrl) })
             }
-            DetailRow(label = "Model", value = serverState.currentModel ?: "Not loaded", icon = BrandIcons.Model)
-            DetailRow(label = "API Key", value = "••••••••••••••••", icon = BrandIcons.Key, onCopy = { copyToClipboard(serverState.apiKey) })
+            DetailRow(label = "Model", value = serverState.currentModel ?: "Not loaded", icon = androidx.compose.material.icons.filed.Psychology)
+            DetailRow(label = "API Key", value = "••••••••••••••••", icon = androidx.compose.material.icons.filed.Key, onCopy = { copyToClipboard(serverState.apiKey) })
         }
     }
 }
@@ -132,13 +132,13 @@ fun DetailRow(
                 Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp).align(Alignment.Center))
             }
             Column {
-                Text(label, style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
-                Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textPrimary)
+                Text(label, style = Typography.LabelSmall, color = colors.textTertiary)
+                Text(value, style = Typography.BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textPrimary)
             }
         }
         onCopy?.let {
             androidx.compose.material3.IconButton(onClick = it) {
-                Icon(BrandIcons.Copy, contentDescription = "Copy", tint = colors.textSecondary)
+                Icon(androidx.compose.material.icons.filed.ContentCopy, contentDescription = "Copy", tint = colors.textSecondary)
             }
         }
     }
@@ -158,10 +158,10 @@ fun ServerOfflineBanner() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(BrandIcons.Warning, contentDescription = null, tint = colors.error, modifier = Modifier.size(24.dp))
+            Icon(androidx.compose.material.icons.filed.Warning, contentDescription = null, tint = colors.error, modifier = Modifier.size(24.dp))
             Column {
-                Text("Server is offline", style = MaterialTheme.typography.titleMedium, color = colors.error)
-                Text("Start the server to enable connections", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                Text("Server is offline", style = Typography.TitleMedium, color = colors.error)
+                Text("Start the server to enable connections", style = Typography.BodyMedium, color = colors.textSecondary)
             }
         }
     }
@@ -175,17 +175,17 @@ fun ClientSetupSection() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Client Setup", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+        Text("Client Setup", style = Typography.TitleMedium, color = colors.textPrimary)
 
-        androidx.compose.foundation.lazy.LazyColumn(
+        LazyColumn(
             modifier = Modifier.height(280.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(listOf(
-                ClientSetupItem("OpenCode", "OpenCode CLI", BrandIcons.Code, "opencode config set --endpoint http://PHONE_IP:8080/v1 --key YOUR_API_KEY"),
-                ClientSetupItem("Python SDK", "OpenAI Python", BrandIcons.Python, "client = openai.OpenAI(base_url='http://PHONE_IP:8080/v1', api_key='YOUR_API_KEY')"),
-                ClientSetupItem("VS Code", "Continue/Cody", BrandIcons.VsCode, "Add to settings.json: \"continue.apiEndpoint\": \"http://PHONE_IP:8080/v1\""),
-                ClientSetupItem("cURL", "Direct API", BrandIcons.Terminal, "curl -X POST http://PHONE_IP:8080/v1/chat/completions -H \"Authorization: Bearer YOUR_API_KEY\" -d '...'")
+                ClientSetupItem("OpenCode", "OpenCode CLI", androidx.compose.material.icons.filed.Code, "opencode config set --endpoint http://PHONE_IP:8080/v1 --key YOUR_API_KEY"),
+                ClientSetupItem("Python SDK", "OpenAI Python", androidx.compose.material.icons.filed.Laptop, "client = openai.OpenAI(base_url='http://PHONE_IP:8080/v1', api_key='YOUR_API_KEY')"),
+                ClientSetupItem("VS Code", "Continue/Cody", androidx.compose.material.icons.filed.DesktopWindows, "Add to settings.json: \"continue.apiEndpoint\": \"http://PHONE_IP:8080/v1\""),
+                ClientSetupItem("cURL", "Direct API", androidx.compose.material.icons.filed.Terminal, "curl -X POST http://PHONE_IP:8080/v1/chat/completions -H \"Authorization: Bearer YOUR_API_KEY\" -d '...'")
             )) { item ->
                 ClientSetupCard(item = item)
             }
@@ -221,13 +221,13 @@ fun ClientSetupCard(item: ClientSetupItem) {
                     Icon(item.icon, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(28.dp).align(Alignment.Center))
                 }
                 Column {
-                    Text(item.name, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
-                    Text(item.description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                    Text(item.name, style = Typography.TitleMedium, color = colors.textPrimary)
+                    Text(item.description, style = Typography.BodySmall, color = colors.textSecondary)
                 }
             }
             androidx.compose.material3.Text(
                 text = item.command,
-                style = MaterialTheme.typography.logText,
+                style = Typography.BodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
                 color = colors.textSecondary,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
@@ -265,8 +265,8 @@ fun ConnectedClientsSection() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Connected Clients", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
-                Text("0 active", style = MaterialTheme.typography.labelMedium, color = colors.textTertiary)
+                Text("Connected Clients", style = Typography.TitleMedium, color = colors.textPrimary)
+                Text("0 active", style = Typography.LabelMedium, color = colors.textTertiary)
             }
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
             Box(
@@ -277,9 +277,9 @@ fun ConnectedClientsSection() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(BrandIcons.Link, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(48.dp))
-                    Text("No clients connected", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-                    Text("Clients will appear here when connected", style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+                    Icon(androidx.compose.material.icons.filed.Link, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(48.dp))
+                    Text("No clients connected", style = Typography.BodyMedium, color = colors.textSecondary)
+                    Text("Clients will appear here when connected", style = Typography.BodySmall, color = colors.textTertiary)
                 }
             }
         }

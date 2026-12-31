@@ -14,10 +14,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +45,7 @@ import com.dsdexdev.pllm.core.designsystem.components.ProgressRing
 import com.dsdexdev.pllm.core.designsystem.components.ServerStatusCard
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
+import com.dsdexdev.pllm.core.designsystem.theme.Typography
 import com.dsdexdev.pllm.inference.api.InferenceEngine
 import com.dsdexdev.pllm.server.runtime.PLLMServer
 import kotlinx.coroutines.flow.Flow
@@ -60,18 +64,17 @@ fun DashboardScreen(
     viewModel: com.dsdexdev.pllm.MainViewModel,
     onNavigate: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val colors = pllmColors()
 
     val serverState by viewModel.server.serverState.collectAsStateWithLifecycle()
     val inferenceState by viewModel.inferenceEngine.stateFlow.collectAsStateWithLifecycle()
     val deviceInfo = viewModel.getDeviceInfo()
 
-    androidx.compose.foundation.layout.Box(
+    Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
-        androidx.compose.foundation.layout.Column(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -136,34 +139,34 @@ fun DashboardHeader(
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
             Text(
                 text = "PLLM",
-                style = androidx.compose.material3.MaterialTheme.typography.displaySmall.copy(
+                style = Typography.DisplaySmall.copy(
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
             )
             Text(
                 text = "Phone LLM Hoster",
-                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                style = Typography.BodyMedium,
                 color = colors.textSecondary
             )
         }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Device info
             StatusIndicator(
                 status = if (serverState.isRunning) StatusType.ACTIVE else StatusType.OFFLINE,
                 size = 10,
                 showLabel = true,
-                label = if (serverState.isRunning) "Server Running" : "Server Stopped"
+                label = if (serverState.isRunning) "Server Running" else "Server Stopped"
             )
 
             // Settings button
@@ -172,7 +175,7 @@ fun DashboardHeader(
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
-                    imageVector = BrandIcons.Settings,
+                    imageVector = androidx.compose.material.icons.filled.Settings,
                     contentDescription = "Settings",
                     tint = colors.textSecondary
                 )
@@ -189,9 +192,9 @@ fun MetricsGrid(
 ) {
     val colors = pllmColors()
 
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         MetricCard(
             title = "Inference Speed",
@@ -199,7 +202,7 @@ fun MetricsGrid(
             unit = "tok/s",
             trend = if (inferenceState.generationSpeed > 0) com.dsdexdev.pllm.core.designsystem.components.TrendDirection.UP else com.dsdexdev.pllm.core.designsystem.components.TrendDirection.NEUTRAL,
             trendValue = if (inferenceState.generationSpeed > 0) "Active" else "Idle",
-            icon = { Icon(BrandIcons.Speed, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(androidx.compose.material.icons.filled.Speed, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(20.dp)) },
             modifier = Modifier.weight(1f)
         )
 
@@ -208,7 +211,7 @@ fun MetricsGrid(
             value = String.format("%.1f", inferenceState.memoryUsedMB),
             unit = "MB",
             trend = com.dsdexdev.pllm.core.designsystem.components.TrendDirection.NEUTRAL,
-            icon = { Icon(BrandIcons.Memory, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(androidx.compose.material.icons.filled.Memory, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp)) },
             modifier = Modifier.weight(1f)
         )
 
@@ -217,7 +220,7 @@ fun MetricsGrid(
             value = String.format("%.1f", deviceInfo.totalRamBytes / (1024.0 * 1024.0 * 1024.0)),
             unit = "GB",
             trend = com.dsdexdev.pllm.core.designsystem.components.TrendDirection.NEUTRAL,
-            icon = { Icon(BrandIcons.Device, contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(androidx.compose.material.icons.filled.DeviceUnknown, contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp)) },
             modifier = Modifier.weight(1f)
         )
 
@@ -225,7 +228,7 @@ fun MetricsGrid(
             title = "Requests",
             value = serverState.totalRequests.toString(),
             trend = if (serverState.totalRequests > 0) com.dsdexdev.pllm.core.designsystem.components.TrendDirection.UP else com.dsdexdev.pllm.core.designsystem.components.TrendDirection.NEUTRAL,
-            icon = { Icon(BrandIcons.Request, contentDescription = null, tint = colors.warning, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(androidx.compose.material.icons.filled.Api, contentDescription = null, tint = colors.warning, modifier = Modifier.size(20.dp)) },
             modifier = Modifier.weight(1f)
         )
     }
@@ -249,28 +252,28 @@ fun QuickActions(
     ) {
         Text(
             text = "Quick Actions",
-            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+            style = Typography.TitleMedium,
             color = colors.textPrimary
         )
 
-        androidx.compose.foundation.layout.Row(
+        Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             QuickActionButton(
-                icon = BrandIcons.Models,
+                icon = androidx.compose.material.icons.filled.Psychology,
                 label = "Models",
                 onClick = onModelClick,
                 modifier = Modifier.weight(1f)
             )
             QuickActionButton(
-                icon = BrandIcons.Chat,
+                icon = androidx.compose.material.icons.filled.Chat,
                 label = "AI Studio",
                 onClick = onStudioClick,
                 modifier = Modifier.weight(1f)
             )
             QuickActionButton(
-                icon = BrandIcons.Server,
+                icon = androidx.compose.material.icons.filled.Dns,
                 label = serverState.isRunning ? "Stop Server" : "Start Server",
                 onClick = onServerClick,
                 isPrimary = !serverState.isRunning,
@@ -278,24 +281,24 @@ fun QuickActions(
             )
         }
 
-        androidx.compose.foundation.layout.Row(
+        Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             QuickActionButton(
-                icon = BrandIcons.Link,
+                icon = androidx.compose.material.icons.filled.Link,
                 label = "Connections",
                 onClick = onConnectionsClick,
                 modifier = Modifier.weight(1f)
             )
             QuickActionButton(
-                icon = BrandIcons.Chart,
+                icon = androidx.compose.material.icons.filled.MonitorHeart,
                 label = "Performance",
                 onClick = onPerformanceClick,
                 modifier = Modifier.weight(1f)
             )
             QuickActionButton(
-                icon = BrandIcons.Settings,
+                icon = androidx.compose.material.icons.filled.Settings,
                 label = "Settings",
                 onClick = { /* navigate to settings */ },
                 modifier = Modifier.weight(1f)
@@ -318,13 +321,12 @@ fun QuickActionButton(
         modifier = modifier
             .fillMaxWidth()
             .height(80.dp)
-            .fillMaxWidth()
             .combinedClickable(onClick = onClick),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = if (isPrimary) colors.purple500 else colors.surfaceCard,
             contentColor = if (isPrimary) colors.onPrimary else colors.textPrimary
         ),
-        shape = androidx.compose.material3.MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -340,7 +342,7 @@ fun QuickActionButton(
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = label,
-                style = androidx.compose.material3.MaterialTheme.typography.labelMedium.copy(
+                style = Typography.LabelMedium.copy(
                     color = if (isPrimary) colors.onPrimary else colors.textPrimary
                 )
             )
@@ -362,12 +364,12 @@ fun RecentActivitySection() {
         ) {
             Text(
                 text = "Recent Activity",
-                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                style = Typography.TitleMedium,
                 color = colors.textPrimary
             )
             Text(
                 text = "View all",
-                style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                style = Typography.LabelMedium,
                 color = colors.purple500
             )
         }
@@ -377,32 +379,32 @@ fun RecentActivitySection() {
             colors = androidx.compose.material3.CardDefaults.cardColors(
                 containerColor = colors.surfaceCard
             ),
-            shape = androidx.compose.material3.MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium
         ) {
             Column {
                 RecentActivityItem(
-                    icon = BrandIcons.Download,
+                    icon = androidx.compose.material.icons.filed.Download,
                     title = "Model downloaded",
                     subtitle = "Llama-3-8B-Instruct-Q4_K_M",
                     time = "2 min ago",
                     color = colors.success
                 )
                 RecentActivityItem(
-                    icon = BrandIcons.Server,
+                    icon = androidx.compose.material.icons.filled.Dns,
                     title = "Server started",
                     subtitle = "Port 8080, LAN accessible",
                     time = "5 min ago",
                     color = colors.info
                 )
                 RecentActivityItem(
-                    icon = BrandIcons.Chat,
+                    icon = androidx.compose.material.icons.filled.Chat,
                     title = "Chat completed",
                     subtitle = "156 tokens generated",
                     time = "12 min ago",
                     color = colors.purple500
                 )
                 RecentActivityItem(
-                    icon = BrandIcons.Warning,
+                    icon = androidx.compose.material.icons.filled.Warning,
                     title = "Thermal throttle",
                     subtitle = "Reduced performance to manage heat",
                     time = "1 hour ago",
@@ -449,9 +451,9 @@ fun RecentActivityItem(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
-            Text(text = subtitle, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            Text(text = title, style = Typography.BodyMedium, color = colors.textPrimary)
+            Text(text = subtitle, style = Typography.BodySmall, color = colors.textSecondary)
         }
-        Text(text = time, style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = colors.textTertiary)
+        Text(text = time, style = Typography.LabelSmall, color = colors.textTertiary)
     }
 }

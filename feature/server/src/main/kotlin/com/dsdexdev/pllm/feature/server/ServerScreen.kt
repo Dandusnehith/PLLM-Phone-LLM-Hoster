@@ -35,7 +35,7 @@ import com.dsdexdev.pllm.core.designsystem.components.MetricItem
 import com.dsdexdev.pllm.core.designsystem.components.ServerStatusCard
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
+import com.dsdexdev.pllm.core.designsystem.theme.Typography
 import com.dsdexdev.pllm.server.runtime.PLLMServer
 import kotlinx.coroutines.flow.Flow
 
@@ -66,8 +66,8 @@ fun ServerScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
             Column {
-                Text("PLLM Server", style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
-                Text("OpenAI-compatible API hosting", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                Text("PLLM Server", style = Typography.DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                Text("OpenAI-compatible API hosting", style = Typography.BodyMedium, color = colors.textSecondary)
             }
         }
 
@@ -133,13 +133,13 @@ fun ServerUrlsSection(
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("API Endpoints", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+            Text("API Endpoints", style = Typography.TitleMedium, color = colors.textPrimary)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
 
             UrlRow(
                 label = "Local",
                 url = localUrl,
-                icon = BrandIcons.Screen,
+                icon = androidx.compose.material.icons.filed.ScreenLockPortrait,
                 onCopy = onCopyLocal,
                 isPrimary = true
             )
@@ -148,7 +148,7 @@ fun ServerUrlsSection(
                 UrlRow(
                     label = "LAN",
                     url = lanUrl,
-                    icon = BrandIcons.Wifi,
+                    icon = androidx.compose.material.icons.filled.Wifi,
                     onCopy = onCopyLan,
                     isPrimary = false
                 )
@@ -163,8 +163,8 @@ fun ServerUrlsSection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(BrandIcons.Key, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
-                    Text("API Key", style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                    Icon(androidx.compose.material.icons.filed.Key, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
+                    Text("API Key", style = Typography.BodyMedium, color = colors.textPrimary)
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -172,17 +172,17 @@ fun ServerUrlsSection(
                 ) {
                     Text(
                         text = if (showApiKey.value) apiKey else "••••••••••••••••",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                        style = Typography.BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
                         color = colors.textPrimary
                     )
                     androidx.compose.material3.IconButton(onClick = onToggleKey) {
-                        Icon(if (showApiKey.value) BrandIcons.EyeOff else BrandIcons.Eye, contentDescription = "Toggle visibility", tint = colors.textSecondary)
+                        Icon(if (showApiKey.value) androidx.compose.material.icons.filled.VisibilityOff else androidx.compose.material.icons.filled.Visibility, contentDescription = "Toggle visibility", tint = colors.textSecondary)
                     }
                     androidx.compose.material3.TextButton(onClick = onCopyKey) {
                         Text("Copy")
                     }
                 }
-            )
+            }
         }
     }
 }
@@ -214,8 +214,8 @@ fun UrlRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
-            Text(url, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textPrimary)
+            Text(label, style = Typography.LabelSmall, color = colors.textTertiary)
+            Text(url, style = Typography.BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textPrimary)
         }
         androidx.compose.material3.TextButton(onClick = onCopy) {
             Text("Copy")
@@ -238,34 +238,34 @@ fun ServerConfigSection(
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Configuration", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+            Text("Configuration", style = Typography.TitleMedium, color = colors.textPrimary)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
 
             ConfigRow(
                 label = "Port",
                 value = serverState.port.toString(),
-                icon = BrandIcons.Port,
+                icon = androidx.compose.material.icons.filed.Router,
                 onEdit = { /* show port dialog */ }
             )
 
             ConfigRow(
                 label = "Bind Address",
                 value = serverState.bindAddress,
-                icon = BrandIcons.Globe,
+                icon = androidx.compose.material.icons.filed.Public,
                 onEdit = { /* show bind dialog */ }
             )
 
             ConfigRow(
                 label = "Max Concurrent Requests",
                 value = serverState.maxConcurrentRequests.toString(),
-                icon = BrandIcons.Clients,
+                icon = androidx.compose.material.icons.filed.People,
                 onEdit = { /* show dialog */ }
             )
 
             ConfigRow(
                 label = "Request Timeout",
                 value = "${serverState.requestTimeoutMs / 1000}s",
-                icon = BrandIcons.Timer,
+                icon = androidx.compose.material.icons.filed.Timer,
                 onEdit = { /* show dialog */ }
             )
 
@@ -304,11 +304,11 @@ fun ConfigRow(
                 Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp).align(Alignment.Center))
             }
             Column {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
-                Text(value, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+                Text(label, style = Typography.LabelMedium, color = colors.textSecondary)
+                Text(value, style = Typography.BodyMedium, color = colors.textPrimary)
             }
         }
-        Icon(BrandIcons.ChevronRight, contentDescription = null, tint = colors.textTertiary)
+        Icon(androidx.compose.material.icons.filed.ChevronRight, contentDescription = null, tint = colors.textTertiary)
     }
 }
 
@@ -326,11 +326,11 @@ fun ServerLogsSection() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Recent Logs", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
-                Text("View all", style = MaterialTheme.typography.labelMedium, color = colors.purple500)
+                Text("Recent Logs", style = Typography.TitleMedium, color = colors.textPrimary)
+                Text("View all", style = Typography.LabelMedium, color = colors.purple500)
             }
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
-            androidx.compose.foundation.lazy.LazyColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -342,7 +342,7 @@ fun ServerLogsSection() {
                     "2024-01-15 14:33:12 [INFO] Request: POST /v1/chat/completions",
                     "2024-01-15 14:33:14 [WARN] Slow response detected: 5.1s"
                 )) { log ->
-                    Text(log, style = MaterialTheme.typography.logText, color = colors.textSecondary)
+                    Text(log, style = Typography.BodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textSecondary)
                 }
             }
         }

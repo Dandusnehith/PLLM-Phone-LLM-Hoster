@@ -36,7 +36,7 @@ import com.dsdexdev.pllm.core.common.InferenceState
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
 import com.dsdexdev.pllm.core.designsystem.components.StatusType
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
+import com.dsdexdev.pllm.core.designsystem.theme.Typography
 import com.dsdexdev.pllm.inference.api.InferenceEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,41 +116,35 @@ fun StudioHeader(
 ) {
     val colors = pllmColors()
 
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
+        Column {
+            Text("AI Studio", style = Typography.DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
+            Text(
+                text = selectedModel ?: "No model loaded",
+                style = Typography.BodySmall,
+                color = colors.textSecondary
+            )
+        }
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column {
-                Text("AI Studio", style = androidx.compose.material3.MaterialTheme.typography.titleLarge, color = colors.textPrimary)
-                Text(
-                    text = selectedModel ?: "No model loaded",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary
-                )
+            StatusIndicator(
+                status = if (inferenceState.isGenerating) StatusType.ACTIVE else StatusType.IDLE,
+                size = 8
+            )
+            androidx.compose.material3.IconButton(onClick = onModelClick) {
+                Icon(androidx.compose.material.icons.filled.Model, contentDescription = "Select Model", tint = colors.textSecondary)
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatusIndicator(
-                    status = if (inferenceState.isGenerating) StatusType.ACTIVE else StatusType.IDLE,
-                    size = 8
-                )
-                androidx.compose.material3.IconButton(onClick = onModelClick) {
-                    Icon(BrandIcons.Model, contentDescription = "Select Model", tint = colors.textSecondary)
-                }
-                androidx.compose.material3.IconButton(onClick = onNewChatClick) {
-                    Icon(BrandIcons.Add, contentDescription = "New Chat", tint = colors.textSecondary)
-                }
-                androidx.compose.material3.IconButton(onClick = onSettingsClick) {
-                    Icon(BrandIcons.Settings, contentDescription = "Settings", tint = colors.textSecondary)
-                }
+            androidx.compose.material3.IconButton(onClick = onNewChatClick) {
+                Icon(androidx.compose.material.icons.filled.Add, contentDescription = "New Chat", tint = colors.textSecondary)
+            }
+            androidx.compose.material3.IconButton(onClick = onSettingsClick) {
+                Icon(androidx.compose.material.icons.filled.Settings, contentDescription = "Settings", tint = colors.textSecondary)
             }
         }
     }
@@ -168,9 +162,9 @@ fun EmptyChatState() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(BrandIcons.Assistant, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(80.dp))
-            Text("Start a conversation", style = androidx.compose.material3.MaterialTheme.typography.titleLarge, color = colors.textPrimary)
-            Text("Select a model and type a message to begin", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+            Icon(androidx.compose.material.icons.filled.Assistant, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(80.dp))
+            Text("Start a conversation", style = Typography.TitleLarge, color = colors.textPrimary)
+            Text("Select a model and type a message to begin", style = Typography.BodyMedium, color = colors.textSecondary)
         }
     }
 }
@@ -196,13 +190,13 @@ fun ChatMessageBubble(message: ChatMessage) {
             ) {
                 Text(
                     text = message.role.capitalize(),
-                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                    style = Typography.LabelSmall.copy(
                         color = if (isUser) colors.onPrimary.copy(alpha = 0.7f) else colors.textTertiary
                     )
                 )
                 Text(
                     text = message.content,
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(
+                    style = Typography.BodyMedium.copy(
                         color = if (isUser) colors.onPrimary else colors.textPrimary
                     )
                 )
@@ -216,7 +210,7 @@ fun StudioInput(
     messageText: androidx.compose.runtime.MutableState<String>,
     onSend: (String) -> Unit,
     onStop: () -> Unit,
-    isGenerating: Boolean,
+    isGenerating: androidx.compose.runtime.MutableState<Boolean>,
     inferenceState: InferenceState
 ) {
     val colors = pllmColors()
@@ -226,7 +220,7 @@ fun StudioInput(
             .fillMaxWidth()
             .padding(16.dp)
     ) {
-        if (isGenerating) {
+        if (isGenerating.value) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -239,11 +233,11 @@ fun StudioInput(
                 )
                 Text(
                     text = "Generating… ${String.format("%.1f", inferenceState.generationSpeed)} tok/s",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    style = Typography.BodyMedium,
                     color = colors.textSecondary
                 )
                 androidx.compose.material3.TextButton(onClick = onStop) {
-                    Text("Stop", style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = colors.error)
+                    Text("Stop", style = Typography.LabelMedium, color = colors.error)
                 }
             }
         } else {
@@ -275,7 +269,7 @@ fun StudioInput(
                     onClick = { onSend(messageText.value) },
                     enabled = messageText.value.isNotBlank()
                 ) {
-                    Icon(BrandIcons.Send, contentDescription = "Send", tint = colors.purple500)
+                    Icon(androidx.compose.material.icons.filled.Send, contentDescription = "Send", tint = colors.purple500)
                 }
             }
         }
@@ -302,7 +296,7 @@ private fun sendMessage(
     isGenerating.value = true
 
     // Generate response
-    CoroutineScope(Dispatchers.IO).launch {
+    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
         val config = GenerationConfig(
             maxTokens = 2048,
             temperature = 0.7f,
