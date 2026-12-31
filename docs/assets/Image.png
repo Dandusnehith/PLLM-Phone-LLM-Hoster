@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- PLLM Logo - Professional Technology Brand -->
+  <!-- Background circle -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0A0E17;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#121826;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0A0E17;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7C3AED;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#A855F7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#C084FC;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#A855F7;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="subtleGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="80" fill="url(#bgGradient)"/>
+
+  <!-- Subtle accent ring -->
+  <circle cx="256" cy="256" r="200" fill="none" stroke="url(#iconGradient)" stroke-width="1.5" opacity="0.3"/>
+
+  <!-- Neural network visualization -->
+  <g filter="url(#subtleGlow)">
+    <!-- Central node -->
+    <circle cx="256" cy="256" r="28" fill="url(#iconGradient)" opacity="0.9"/>
+    <circle cx="256" cy="256" r="28" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.3"/>
+
+    <!-- Outer nodes - 8 positions -->
+    <g fill="url(#iconGradient)" opacity="0.85">
+      <circle cx="256" cy="80" r="16"/>
+      <circle cx="432" cy="256" r="16"/>
+      <circle cx="256" cy="432" r="16"/>
+      <circle cx="80" cy="256" r="16"/>
+      <circle cx="400" cy="100" r="12"/>
+      <circle cx="400" cy="412" r="12"/>
+      <circle cx="112" cy="412" r="12"/>
+      <circle cx="112" cy="100" r="12"/>
+    </g>
+
+    <!-- Connections from center to outer nodes -->
+    <g stroke="url(#iconGradient)" stroke-width="2" opacity="0.4" stroke-linecap="round">
+      <line x1="256" y1="256" x2="256" y2="108"/>
+      <line x1="256" y1="256" x2="404" y2="256"/>
+      <line x1="256" y1="256" x2="256" y2="404"/>
+      <line x1="256" y1="256" x2="108" y2="256"/>
+      <line x1="256" y1="256" x2="384" y2="116"/>
+      <line x1="256" y1="256" x2="384" y2="396"/>
+      <line x1="256" y1="256" x2="128" y2="396"/>
+      <line x1="256" y1="256" x2="128" y2="116"/>
+    </g>
+
+    <!-- Inner ring connections -->
+    <g stroke="url(#iconGradient)" stroke-width="1.5" opacity="0.3" stroke-linecap="round">
+      <line x1="256" y1="108" x2="384" y2="116"/>
+      <line x1="384" y1="116" x2="404" y2="256"/>
+      <line x1="404" y1="256" x2="384" y2="396"/>
+      <line x1="384" y1="396" x2="256" y2="404"/>
+      <line x1="256" y1="404" x2="128" y2="396"/>
+      <line x1="128" y1="396" x2="108" y2="256"/>
+      <line x1="108" y1="256" x2="128" y2="116"/>
+      <line x1="128" y1="116" x2="256" y2="108"/>
+    </g>
+  </g>
+
+  <!-- Phone silhouette overlay - subtle -->
+  <g opacity="0.12">
+    <rect x="196" y="64" width="120" height="240" rx="18" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <rect x="240" y="48" width="32" height="12" rx="6" fill="#FFFFFF"/>
+    <circle cx="256" cy="288" r="8" fill="#FFFFFF"/>
+  </g>
+</svg>
