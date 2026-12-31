@@ -15,18 +15,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MutableStateFlow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * llama.cpp Inference Engine Implementation
- * Bridges Kotlin to native llama.cpp via JNI
- */
 class LlamaCppEngine(private val context: Context) : InferenceEngine {
 
-    // Native library loaded via System.loadLibrary
     companion object {
         private var libraryLoaded = false
         fun loadLibrary() {
@@ -37,39 +31,20 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
         }
     }
 
-    // Native methods
     external fun nativeInit(): Int
     external fun nativeLoadModel(
-        path: String,
-        contextLength: Int,
-        threadCount: Int,
-        gpuLayers: Int,
-        useMlock: Boolean,
-        useMmap: Boolean,
-        batchSize: Int,
-        ropeFreqBase: Float,
-        ropeFreqScale: Float
+        path: String, contextLength: Int, threadCount: Int, gpuLayers: Int,
+        useMlock: Boolean, useMmap: Boolean, batchSize: Int,
+        ropeFreqBase: Float, ropeFreqScale: Float
     ): Int
     external fun nativeUnloadModel(): Int
     external fun nativeGenerate(
-        prompt: String,
-        maxTokens: Int,
-        temperature: Float,
-        topP: Float,
-        topK: Int,
-        repeatPenalty: Float,
-        seed: Long,
-        stopSequences: Array<String>
+        prompt: String, maxTokens: Int, temperature: Float, topP: Float,
+        topK: Int, repeatPenalty: Float, seed: Long, stopSequences: Array<String>
     ): String
     external fun nativeGenerateStream(
-        prompt: String,
-        maxTokens: Int,
-        temperature: Float,
-        topP: Float,
-        topK: Int,
-        repeatPenalty: Float,
-        seed: Long,
-        stopSequences: Array<String>,
+        prompt: String, maxTokens: Int, temperature: Float, topP: Float,
+        topK: Int, repeatPenalty: Float, seed: Long, stopSequences: Array<String>,
         callback: StreamCallback
     ): Int
     external fun nativeCancelGeneration(): Int
@@ -80,7 +55,6 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     external fun nativeWarmUp(): Int
     external fun nativeShutdown(): Int
 
-    // State management
     private val _state = MutableStateFlow(InferenceState())
     override val stateFlow = _state.asStateFlow()
     override val state: InferenceState get() = _state.value
@@ -91,7 +65,6 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     private val scope = CoroutineScope(Dispatchers.IO + generationJob)
     private var isInitialized = false
 
-    // Stream callback interface for native
     interface StreamCallback {
         fun onToken(token: String)
         fun onComplete(result: String)
@@ -119,10 +92,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
 
         val modelPath = model.localPath ?: throw InferenceError.ModelNotFound("Model path not available: ${model.id}")
 
-        _state.value = _state.value.copy(
-            isModelLoaded = false,
-            lastError = null
-        )
+        _state.value = _state.value.copy(isModelLoaded = false, lastError = null)
 
         val result = withContext(Dispatchers.IO) {
             nativeLoadModel(
@@ -152,11 +122,10 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
             contextLength = settings.contextLength,
             threadCount = settings.threadCount,
             gpuLayers = settings.gpuLayers,
-            backend = settings.backend,
+            backend = InferenceBackend.CPU,
             lastError = null
         )
 
-        // Warm up
         warmUp()
     }
 
@@ -210,7 +179,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
 
         GenerationResult(
             text = result,
-            tokensGenerated = result.length, // Approximate
+            tokensGenerated = result.length,
             generationTimeMs = generationTime,
             promptTokens = estimateTokens(prompt),
             tokensPerSecond = if (generationTime > 0) (result.length.toFloat() / generationTime * 1000) else 0f,
@@ -219,9 +188,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     }
 
     override suspend fun generateStream(
-        prompt: String,
-        config: GenerationConfig,
-        onToken: (String) -> Unit
+        prompt: String, config: GenerationConfig, onToken: (String) -> Unit
     ): Result<GenerationResult> = Result.runCatching {
         if (!state.isModelLoaded) throw InferenceError.NotLoaded("No model loaded")
         if (prompt.isBlank()) throw InferenceError.InvalidConfiguration("Prompt cannot be empty")
@@ -232,9 +199,8 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
 
         _state.value = _state.value.copy(isGenerating = true)
 
-        val channel = Channel<String>(100)
+        val channel = kotlinx.coroutines.channels.Channel<String>(100)
 
-        // Collector coroutine
         scope.launch {
             channel.consumeEach { token ->
                 fullText += token
@@ -254,17 +220,9 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
                 seed = config.seed,
                 stopSequences = config.stopSequences.toTypedArray(),
                 callback = object : StreamCallback {
-                    override fun onToken(token: String) {
-                        channel.trySend(token)
-                    }
-
-                    override fun onComplete(result: String) {
-                        channel.close()
-                    }
-
-                    override fun onError(error: String) {
-                        channel.close(InferenceError.GenerationFailed(error))
-                    }
+                    override fun onToken(token: String) { channel.trySend(token) }
+                    override fun onComplete(result: String) { channel.close() }
+                    override fun onError(error: String) { channel.close(IllegalStateException(error)) }
                 }
             )
         }
@@ -305,54 +263,41 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     override suspend fun tokenize(text: String): Result<List<Int>> = Result.runCatching {
         if (!isInitialized) throw InferenceError.TokenizationFailed("Engine not initialized")
 
-        val tokens = withContext(Dispatchers.IO) {
-            nativeTokenize(text)
-        }
+        val tokens = withContext(Dispatchers.IO) { nativeTokenize(text) }
         tokens.toList()
     }
 
     override suspend fun detokenize(tokens: List<Int>): Result<String> = Result.runCatching {
         if (!isInitialized) throw InferenceError.TokenizationFailed("Engine not initialized")
 
-        withContext(Dispatchers.IO) {
-            nativeDetokenize(tokens.toIntArray())
-        }
+        withContext(Dispatchers.IO) { nativeDetokenize(tokens.toIntArray()) }
     }
 
     override suspend fun getModelInfo(): Result<ModelInfo?> = Result.runCatching {
         if (!state.isModelLoaded) return@runCatching null
 
-        val json = withContext(Dispatchers.IO) {
-            nativeGetModelInfo()
-        }
-        // Parse JSON and return ModelInfo
-        // For now return currentModel
-        currentModel
+        val json = withContext(Dispatchers.IO) { nativeGetModelInfo() }
+        currentModel // For now return currentModel
     }
 
     override fun isModelLoaded(): Boolean = state.isModelLoaded
 
     override suspend fun getMemoryUsage(): Result<MemoryUsage> = Result.runCatching {
-        val usage = withContext(Dispatchers.IO) {
-            nativeGetMemoryUsage()
-        }
-        // usage array: [modelSize, kvCache, context, totalAllocated, available, peak]
+        val usage = withContext(Dispatchers.IO) { nativeGetMemoryUsage() }
         MemoryUsage(
-            modelSizeBytes = usage.getOrElse(0) { 0L },
-            kvCacheSizeBytes = usage.getOrElse(1) { 0L },
-            contextSizeBytes = usage.getOrElse(2) { 0L },
-            totalAllocatedBytes = usage.getOrElse(3) { 0L },
-            availableBytes = usage.getOrElse(4) { 0L },
-            peakUsageBytes = usage.getOrElse(5) { 0L }
+            modelSizeBytes = usage.getOrElse(0L) { 0L },
+            kvCacheSizeBytes = usage.getOrElse(1L) { 0L },
+            contextSizeBytes = usage.getOrElse(2L) { 0L },
+            totalAllocatedBytes = usage.getOrElse(3L) { 0L },
+            availableBytes = usage.getOrElse(4L) { 0L },
+            peakUsageBytes = usage.getOrElse(5L) { 0L }
         )
     }
 
     override suspend fun warmUp(): Result<Unit> = Result.runCatching {
         if (!state.isModelLoaded) return@runCatching Unit
 
-        val result = withContext(Dispatchers.IO) {
-            nativeWarmUp()
-        }
+        val result = withContext(Dispatchers.IO) { nativeWarmUp() }
         if (result != 0) {
             throw InferenceError.GenerationFailed("Warm up failed (native code: $result)")
         }
@@ -376,14 +321,10 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     }
 
     private fun estimateTokens(text: String): Int {
-        // Rough estimation: ~4 chars per token for English
         return (text.length / 4).coerceAtLeast(1)
     }
 }
 
-/**
- * LlamaCpp Engine Factory
- */
 class LlamaCppEngineFactory : com.dsdexdev.pllm.inference.api.InferenceEngineFactory {
     override fun createEngine(context: Context): InferenceEngine {
         return LlamaCppEngine(context)
