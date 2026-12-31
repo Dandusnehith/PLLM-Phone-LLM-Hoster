@@ -1,8 +1,11 @@
 # PLLM — Phone LLM Hoster
 
 <div align="center">
+  <a href="https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster">
+    <img src="https://raw.githubusercontent.com/Dandusnehith/PLLM-Phone-LLM-Hoster/main/docs/assets/logo.svg" alt="PLLM Logo" width="200"/>
+  </a>
+  <br/>
   <h3>Your Phone. Your Models. Your AI Infrastructure.</h3>
-  <p><strong>Transform your Android device into a local AI inference server</strong></p>
 </div>
 
 <div align="center">
@@ -13,23 +16,29 @@
 [![llama.cpp](https://img.shields.io/badge/Engine-llama.cpp-purple.svg)](https://github.com/ggml-org/llama.cpp)
 [![API](https://img.shields.io/badge/API-OpenAI%20Compatible-red.svg)](https://platform.openai.com/docs/api-reference)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/Dandusnehith/PLLM-Phone-LLM-Hoster.svg)](https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/Dandusnehith/PLLM-Phone-LLM-Hoster.svg)](https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Dandusnehith/PLLM-Phone-LLM-Hoster.svg)](https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/network/members)
 
 </div>
 
 ---
 
-## Overview
+## 🎯 Overview
 
-**PLLM** (Phone LLM Hoster) is a comprehensive Android application that transforms your smartphone into a portable, private AI inference server. Run GGUF language models locally on your device and expose them through an OpenAI-compatible REST API that other applications and computers can use.
+**PLLM** (Phone LLM Hoster) is a comprehensive Android application that transforms your smartphone into a portable, private AI inference server. Run GGUF language models locally on your device and expose them through an **OpenAI-compatible REST API** that other applications and computers can use.
 
 ### The Core Experience
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Android   │     │   Windows   │     │   Linux/    │
-│   Phone     │◄───►│   Desktop   │◄───►│   macOS     │
-│  (Host)     │ API │  (Client)   │     │  (Client)   │
-└─────────────┘     └─────────────┘     └─────────────┘
+```text
+┌─────────────┐     HTTPS      ┌─────────────┐     ┌─────────────┐
+│   Android   │ ◄─────────────► │   Windows   │ ◄──► │   Linux/    │
+│   Phone     │   REST API     │   Desktop   │      │   macOS     │
+│  (Host)     │   + WebSocket  │  (Client)   │      │  (Client)   │
+└─────────────┘                └─────────────┘      └─────────────┘
+       ▲                            ▲                   ▲
+       │                            │                   │
+       └────────────── Local Network ──────────────────┘
 ```
 
 1. **Install PLLM** on your Android phone
@@ -40,66 +49,75 @@
 
 ---
 
-## Features
+## ✨ Features
 
-### 🏠 Local-First Architecture
+### 🏠 **Local-First Architecture**
 - **Zero cloud dependency** — Models run entirely on your device
 - **Offline capable** — Works without internet after model download
 - **Privacy by design** — Your data never leaves your device
-- **No accounts required** — No sign-up, no tracking
+- **No accounts required** — No sign-up, no tracking, no mandatory analytics
 
-### 🤖 Model Management
-- **Hugging Face integration** — Discover and download models directly
-- **GGUF support** — All quantization levels (Q2_K through Q8_0, F16, BF16)
-- **Smart compatibility analysis** — Honest assessment of what runs on your hardware
-- **Import local models** — Load GGUF files from storage
-- **Model collections** — Curated categories (Coding, Reasoning, General, etc.)
+### 🤖 **Model Management**
+| Feature | Description |
+|---------|-------------|
+| **Hugging Face Integration** | Discover and download models directly from HF Hub |
+| **GGUF Support** | All quantization levels (Q2_K through Q8_0, F16, BF16) |
+| **Smart Compatibility** | Honest assessment of what runs on your hardware |
+| **Import Local Models** | Load GGUF files from storage |
+| **Model Collections** | Curated categories (Coding, Reasoning, General, etc.) |
+| **Download Manager** | Pause/resume/cancel with HTTP Range requests |
+| **SHA-256 Verification** | Integrity checks on downloaded models |
 
-### 💬 AI Studio
+### 💬 **AI Studio**
 - **Built-in chat interface** — Test models directly in the app
 - **Conversation history** — Persistent local chat storage
 - **Streaming responses** — Real-time token generation
 - **System prompts & parameters** — Full control over generation
 - **Markdown & code rendering** — Syntax highlighting for code blocks
+- **Model switching** — Hot-swap models mid-conversation
 
-### 🌐 OpenAI-Compatible API Server
-| Endpoint | Description |
-|----------|-------------|
-| `GET /health` | Server health check |
-| `GET /v1/models` | List available models |
-| `POST /v1/chat/completions` | Chat completions (streaming + non-streaming) |
-| `POST /v1/completions` | Text completions |
-| `POST /v1/embeddings` | Embeddings (planned) |
+### 🌐 **OpenAI-Compatible API Server**
+| Endpoint | Description | Streaming |
+|----------|-------------|-----------|
+| `GET /health` | Server health check | ❌ |
+| `GET /v1/models` | List available models | ❌ |
+| `GET /v1/models/{id}` | Model details | ❌ |
+| `POST /v1/chat/completions` | Chat completions | ✅ SSE |
+| `POST /v1/completions` | Text completions | ✅ SSE |
+| `POST /v1/embeddings` | Embeddings (planned) | ❌ |
 
-**Compatible with:** OpenCode, Python OpenAI SDK, VS Code extensions, LangChain, AutoGPT, and more.
+**Compatible with:** OpenCode, Python OpenAI SDK, VS Code (Continue/Cody), LangChain, AutoGPT, cURL, and any OpenAI-compatible client.
 
-### 📱 Universal Android Support
+### 📱 **Universal Android Support**
 - **All major brands**: Samsung, Google Pixel, OnePlus, Xiaomi, Motorola, OPPO, Vivo, Sony, etc.
 - **All form factors**: Phones, tablets, foldables (Flip, Fold, dual-screen)
 - **Adaptive UI** — Optimized for every screen size
 - **Foldable features** — Flex Mode, cover screen widgets (Samsung Z Flip/Fold)
 
-### ⚡ Performance & Monitoring
+### ⚡ **Performance & Monitoring**
 - **Real-time metrics** — CPU, RAM, temperature, battery, inference speed
 - **Benchmark suite** — Model load, prompt processing, token generation, sustained inference
 - **Performance profiles** — Battery Saver, Balanced, Performance, Custom
 - **Thermal management** — Automatic throttling warnings
+- **Memory pressure handling** — Automatic model unloading under pressure
 
-### 🔧 Automation
+### 🔧 **Automation**
 - **Event-driven rules** — Model downloaded, server stopped, low storage, thermal throttle
 - **Actions** — Notifications, unload model, limit requests, apply profile
 - **User-controlled** — Inspect, pause, delete any automation
+- **Schedule support** — Time-based triggers
 
-### 🔒 Security
+### 🔒 **Security**
 - **API key authentication** — Generated secure keys with rotation
 - **Local-only by default** — LAN access requires explicit opt-in
 - **Rate limiting** — Configurable request limits
 - **Request validation** — Size limits, input sanitization
-- **Android Keystore** — Secure key storage
+- **Android Keystore** — Hardware-backed key storage
+- **End-to-end encryption** — AES-GCM for sensitive data
 
 ---
 
-## Requirements
+## 📋 Requirements
 
 | Component | Minimum | Recommended |
 |-----------|---------|-------------|
@@ -109,24 +127,27 @@
 | CPU | ARM64 (arm64-v8a) | ARM64 with NEON |
 | GPU | Optional | Vulkan 1.1+ for acceleration |
 
-**Note:** Model compatibility depends on available RAM. A 7B Q4_K_M model (~4 GB) typically needs ~6 GB total RAM for comfortable inference.
+> **Note:** Model compatibility depends on available RAM. A 7B Q4_K_M model (~4 GB) typically needs ~6 GB total RAM for comfortable inference.
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
 ### 1. Build from Source
 
 ```bash
 # Clone the repository
-git clone https://github.com/dsdexdev/PLLM-Phone-LLM-Hoster
+git clone https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster
 cd PLLM-Phone-LLM-Hoster
 
+# Initialize submodules (for llama.cpp)
+git submodule update --init --recursive
+
 # Build debug APK
-./gradlew assembleDebug
+./gradlew.bat assembleDebug
 
 # Install on device
-./gradlew installDebug
+./gradlew.bat installDebug
 ```
 
 ### 2. Download a Model
@@ -172,13 +193,22 @@ curl -X POST http://PHONE_IP:8080/v1/chat/completions \
   -d '{
     "model": "llama-3-8b-instruct",
     "messages": [{"role": "user", "content": "Hello!"}],
-    "stream": false
+    "stream": true
   }'
+```
+
+#### VS Code (Continue/Cody)
+```json
+{
+  "continue.endpoint": "http://PHONE_IP:8080/v1",
+  "continue.apiKey": "YOUR_API_KEY",
+  "continue.model": "llama-3-8b-instruct"
+}
 ```
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
 ```
 PLLM/
@@ -226,22 +256,31 @@ PLLM/
 
 ---
 
-## Samsung Z Flip / Fold Support
+## 📱 Samsung Z Flip / Fold Support
 
 PLLM provides first-class support for Samsung foldable devices:
 
-- **Main Display** — Full PLLM experience when unfolded
-- **Cover Screen** — Server status, model info, quick controls
-- **Flex Mode** — Optimized split-screen layout for tabletop use
-- **Flex Window** — Official Samsung widget integration (where supported)
-- **Continuity** — Seamless transitions between folded/unfolded states
+| Feature | Z Flip | Z Fold | Dual Screen |
+|---------|--------|--------|-------------|
+| **Main Display** | ✅ Full PLLM | ✅ Full PLLM | ✅ Full PLLM |
+| **Cover Screen** | ✅ Widgets | ❌ | ✅ Widgets |
+| **Flex Mode** | ✅ Split layout | ✅ Split layout | ✅ |
+| **Flex Window** | ✅ Official SDK | ✅ | ✅ |
+| **Continuity** | ✅ Seamless | ✅ Seamless | ✅ |
+| **Hinge Angle** | ✅ | ✅ | ✅ |
+
+**Cover Screen Widget Actions:**
+- Server start/stop
+- Current model display
+- Connection status
+- Battery level
+- Thermal status
 
 ---
 
-## Building
+## 🛠️ Building
 
 ### Prerequisites
-
 - **JDK 17+** (Temurin recommended)
 - **Android SDK** (API 34, Build Tools 34.0.0)
 - **Android NDK** (27.0.12077973)
@@ -252,70 +291,94 @@ PLLM provides first-class support for Samsung foldable devices:
 
 ```bash
 # Debug build
-./gradlew assembleDebug
+./gradlew.bat assembleDebug
 
 # Release build (requires signing config)
-./gradlew assembleRelease
+./gradlew.bat assembleRelease
+
+# Android App Bundle
+./gradlew.bat bundleRelease
 
 # Run tests
-./gradlew test
+./gradlew.bat test
 
 # Lint check
-./gradlew lint
+./gradlew.bat lint
 
-# Build AAB for Play Store
-./gradlew bundleRelease
+# Build native
+./gradlew.bat :inference:native:externalNativeBuildDebug
 ```
 
 ### Native Library
 
-The llama.cpp native library is built automatically via CMake. To update llama.cpp:
+The llama.cpp native library is built automatically via CMake:
 
 ```bash
-# Update submodule
+# Update llama.cpp submodule
 git submodule update --remote third_party/llama.cpp
 
 # Rebuild native
-./gradlew :inference:native:externalNativeBuildClean
-./gradlew :inference:native:externalNativeBuildDebug
+./gradlew.bat :inference:native:externalNativeBuildClean
+./gradlew.bat :inference:native:externalNativeBuildDebug
 ```
 
 ---
 
-## Project Status
+## 🧪 Testing
 
-| Milestone | Status |
-|-----------|--------|
-| Environment Setup | ✅ Complete |
-| Project Structure | ✅ Complete |
-| Gradle Build System | ✅ Complete |
-| Core Data Models | ✅ Complete |
-| Design System | ✅ Complete |
-| Device Detection | ✅ Complete |
-| Database Layer | ✅ Complete |
-| Inference Engine API | ✅ Complete |
-| llama.cpp Integration | 🔄 In Progress |
-| Model Center | 🔄 In Progress |
-| AI Studio | 🔄 In Progress |
-| API Server | 🔄 In Progress |
-| Samsung Z Flip Testing | ⏳ Pending |
-| GitHub Release | ⏳ Pending |
+```bash
+# Unit tests
+./gradlew.bat test
+
+# Instrumented tests (requires device/emulator)
+./gradlew.bat connectedAndroidTest
+
+# All tests
+./gradlew.bat check
+```
+
+### Test Coverage Targets
+- **Unit tests**: >80% for core modules
+- **Integration tests**: >60% for data modules
+- **UI tests**: Critical user flows
+- **Device tests**: Physical Samsung Z Flip, Pixel emulators
 
 ---
 
-## Contributing
+## 📖 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [Architecture](docs/ARCHITECTURE.md) | System architecture with diagrams |
+| [Roadmap](docs/ROADMAP.md) | 13-milestone development plan |
+| [Changelog](docs/CHANGELOG.md) | Version history |
+| [Security](docs/SECURITY.md) | Security model, threat model |
+| [Privacy](docs/PRIVACY.md) | Local-first privacy policy |
+| [Installation](docs/INSTALLATION.md) | User installation guide |
+| [Build Windows](docs/BUILD_WINDOWS.md) | Developer build guide |
+| [Contributing](CONTRIBUTING.md) | Contribution guidelines |
+
+---
+
+## 🤝 Contributing
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 1. Fork the repository
-2. Create a feature branch
+2. Create a feature branch (`feat/amazing-feature`)
 3. Make your changes
 4. Run tests and lint
 5. Submit a pull request
 
+### Code Standards
+- Kotlin official style guide
+- ktlint for formatting
+- Clean Architecture + MVVM
+- Conventional Commits
+
 ---
 
-## License
+## 📄 License
 
 ```
 Copyright 2024 DS_DEX_DEV Studios
@@ -337,7 +400,7 @@ limitations under the License.
 
 ---
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - **llama.cpp** by Georgi Gerganov and contributors — The incredible inference engine powering PLLM
 - **ggml** — The tensor library behind llama.cpp
@@ -347,11 +410,12 @@ limitations under the License.
 
 ---
 
-## Links
+## 🔗 Links
 
-- **GitHub**: https://github.com/dsdexdev/PLLM-Phone-LLM-Hoster
-- **Issues**: https://github.com/dsdexdev/PLLM-Phone-LLM-Hoster/issues
-- **Discussions**: https://github.com/dsdexdev/PLLM-Phone-LLM-Hoster/discussions
+- **GitHub**: https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster
+- **Issues**: https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/issues
+- **Discussions**: https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/discussions
+- **Website**: https://Dandusnehith.github.io/PLLM-Phone-LLM-Hoster
 
 ---
 

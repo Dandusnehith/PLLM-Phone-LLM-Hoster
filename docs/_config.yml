@@ -1,0 +1,81 @@
+title: "PLLM — Phone LLM Hoster"
+description: "Transform your Android device into a local AI inference server. Run GGUF models locally, expose OpenAI-compatible APIs."
+url: "https://Dandusnehith.github.io"
+baseurl: "/PLLM-Phone-LLM-Hoster"
+repository: "Dandusnehith/PLLM-Phone-LLM-Hoster"
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+# Plugins
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+# Collections
+collections:
+  docs:
+    output: true
+    permalink: /docs/:path/
+
+# Defaults
+defaults:
+  - scope:
+      path: ""
+      type: "pages"
+    values:
+      layout: "default"
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"
+  - scope:
+      path: "docs"
+      type: "docs"
+    values:
+      layout: "doc"
+
+# Exclude from processing
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - .git
+  - README.md
+  - LICENSE
+  - CONTRIBUTING.md
+  - ARCHITECTURE.md
+  - ROADMAP.md
+  - CHANGELOG.md
+  - SECURITY.md
+  - PRIVACY.md
+  - INSTALLATION.md
+  - BUILD_WINDOWS.md
+  - THIRD_PARTY_LICENSES.md
+
+# Site metadata
+author:
+  name: "Dandusnehith"
+  github: "Dandusnehith"
+  email: ""
+
+social:
+  name: "PLLM"
+  links:
+    - "https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster"
+
+# SEO
+twitter:
+  username: "dsdexdev"
+  card: "summary_large_image"
+
+# Build
+incremental: true
+regenerate: true

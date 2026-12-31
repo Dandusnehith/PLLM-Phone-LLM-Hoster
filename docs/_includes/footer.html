@@ -1,0 +1,47 @@
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <a href="{{ '/' | relative_url }}" class="logo" aria-label="PLLM Home">
+        <svg class="logo-icon" viewBox="0 0 512 512" width="32" height="32" aria-hidden="true">
+          <use href="{{ '/assets/logo.svg#icon' | relative_url }}"></use>
+        </svg>
+        <span class="logo-text">PLLM</span>
+      </a>
+      <p class="tagline">Your Phone. Your Models. Your AI Infrastructure.</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <div class="footer-section">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="{{ '/' | relative_url }}">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#download">Download</a></li>
+          <li><a href="{{ '/docs/installation' | relative_url }}">Installation</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="{{ '/docs/architecture' | relative_url }}">Architecture</a></li>
+          <li><a href="{{ '/docs/roadmap' | relative_url }}">Roadmap</a></li>
+          <li><a href="{{ '/docs/changelog' | relative_url }}">Changelog</a></li>
+          <li><a href="{{ '/docs/security' | relative_url }}">Security</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Community</h3>
+        <ul>
+          <li><a href="https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/issues" target="_blank" rel="noopener">Issues</a></li>
+          <li><a href="https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/discussions" target="_blank" rel="noopener">Discussions</a></li>
+          <li><a href="CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a></li>
+          <li><a href="SECURITY.md" target="_blank" rel="noopener">Security Policy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ site.time | date: '%Y' }} DS_DEX_DEV Studios. Licensed under Apache 2.0.</p>
+    </div>
+  </div>
+</footer>

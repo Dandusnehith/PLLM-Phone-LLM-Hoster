@@ -1,0 +1,12 @@
+---
+layout: default
+---
+
+<div class="doc-container">
+  <h1 class="doc-title">{{ page.title | default: page.name | capitalize }}</h1>
+  <div class="doc-meta">
+    {% if page.date %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}{% endif %}</div>
+  <div class="doc-content">
+    {{ content }}
+  </div>
+</div>

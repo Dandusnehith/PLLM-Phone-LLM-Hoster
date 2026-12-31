@@ -1,0 +1,15 @@
+---
+layout: default
+title: {{ page.title }}
+date: {{ page.date }}
+---
+
+<div class="doc-container">
+  <h1 class="doc-title">{{ page.title }}</h1>
+  <div class="doc-meta">
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>
+  </div>
+  <div class="doc-content">
+    {{ content }}
+  </div>
+</div>

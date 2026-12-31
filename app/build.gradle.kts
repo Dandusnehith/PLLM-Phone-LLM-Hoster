@@ -33,18 +33,41 @@ android {
         }
     }
 
+    // Build types: debug + unsigned release (no Google Play Store needed)
     buildTypes {
         debug {
             isDebuggable = true
             isMinifyEnabled = false
             isShrinkResources = false
             matchingFallbacks = ["release"]
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+
+            // Unsigned release (for direct install, no Play Store)
+            // Signing is optional - if keystore provided, it signs; if not, builds unsigned
+            val storeFile = providers.gradleProperty("signing.storeFile").getOrNull()?.let { File(it) }
+            if (storeFile != null && storeFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            // If no keystore, builds UNSIGNED APK (installable with adb install -t)
+        }
+    }
+
+    // Build variant: unsignedRelease (for free distribution without Play Store)
+    buildTypes {
+        create("unsignedRelease") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Always unsigned - for direct install via adb/APK
+            signingConfig = null
         }
     }
 
@@ -82,7 +105,6 @@ android {
         dataBinding = false
     }
 
-    // External Native Build for llama.cpp
     externalNativeBuild {
         cmake {
             path = file("../inference/native/CMakeLists.txt")
@@ -90,127 +112,34 @@ android {
         }
     }
 
-    // Signing configs (configured via local.properties)
+    // Signing configs (optional - only if keystore provided)
     signingConfigs {
-        create("release") {
-            storeFile = file(providers.gradleProperty("signing.storeFile").getOrNull() ?: "")
-            storePassword = providers.gradleProperty("signing.storePassword").getOrNull()
-            keyAlias = providers.gradleProperty("signing.keyAlias").getOrNull()
-            keyPassword = providers.gradleProperty("signing.keyPassword").getOrNull()
+        create("release")
+    }
+
+    // APK splits for smaller downloads
+    splits {
+        abi {
+            enable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            universalApk = true
+        }
+    }
+
+    // Bundle config (for potential future Play Store use)
+    bundle {
+        language {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
         }
     }
 }
 
-dependencies {
-    // Core modules
-    implementation(project(":core:common"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:database"))
-    implementation(project(":core:network"))
-    implementation(project(":core:security"))
-    implementation(project(":core:device"))
-    implementation(project(":core:monitoring"))
-
-    // Feature modules
-    implementation(project(":feature:dashboard"))
-    implementation(project(":feature:models"))
-    implementation(project(":feature:studio"))
-    implementation(project(":feature:server"))
-    implementation(project(":feature:connections"))
-    implementation(project(":feature:performance"))
-    implementation(project(":feature:automations"))
-    implementation(project(":feature:settings"))
-
-    // Inference modules
-    implementation(project(":inference:api"))
-    implementation(project(":inference:llama"))
-    implementation(project(":inference:native"))
-
-    // Server modules
-    implementation(project(":server:api"))
-    implementation(project(":server:runtime"))
-
-    // Model Manager & Data
-    implementation(project(":modelmanager"))
-    implementation(project(":data"))
-
-    // Android & Compose
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.window)
-    implementation(libs.androidx.window.java)
-
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.ui.graphics)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.material3.adaptive)
-    implementation(libs.compose.material3.adaptive.navigation.suite)
-    implementation(libs.compose.material.icons.core)
-    implementation(libs.compose.material.icons.extended)
-    implementation(libs.compose.runtime)
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.animation)
-
-    implementation(libs.navigation.compose)
-    implementation(libs.navigation.runtime.ktx)
-
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    kapt(libs.room.compiler)
-
-    implementation(libs.datastore.preferences)
-    implementation(libs.datastore.core)
-
-    implementation(libs.workmanager.runtime)
-
-    implementation(libs.ktor.server.core)
-    implementation(libs.ktor.server.netty)
-    implementation(libs.ktor.server.content.negotiation)
-    implementation(libs.ktor.serialization.kotlinx)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.android)
-    implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.client.serialization)
-    implementation(libs.ktor.client.logging)
-
-    implementation(libs.serialization.json)
-
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.logging)
-
-    implementation(libs.coroutines.core)
-    implementation(libs.coroutines.android)
-
-    implementation(libs.coil.compose)
-
-    implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
-
-    // Logging
-    implementation(libs.logback.classic)
-    implementation(libs.slf4j.api)
-
-    // Testing
-    testImplementation(libs.junit)
-    testImplementation(libs.junit.jupiter)
-    testImplementation(libs.truth)
-    testImplementation(libs.mockk)
-    testImplementation(libs.turbine)
-    testImplementation(libs.robolectric)
-
-    androidTestImplementation(libs.androidx.test.espresso)
-    androidTestImplementation(platform(libs.compose.bom))
-    androidTestImplementation(libs.compose.ui.tooling)
-    androidTestImplementation(libs.compose.ui.tooling.preview)
-}
-
-kapt {
-    correctErrorTypes = true
-    javacOptions {
-        option("-Xlint:unchecked")
-    }
-}
+// Apply signing configuration (if keystore provided)
+apply(from = "signing.gradle.kts")

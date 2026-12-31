@@ -1,0 +1,419 @@
+---
+layout: default
+---
+
+<!-- Hero Section -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-background">
+    <div class="hero-gradient"></div>
+    <div class="hero-pattern"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span>v1.0.0 Released</span>
+    </div>
+
+    <h1 id="hero-title" class="hero-title">
+      <span class="title-line">Your Phone.</span>
+      <span class="title-line title-accent">Your Models.</span>
+      <span class="title-line">Your AI Infrastructure.</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Transform your Android device into a local AI inference server.
+      Run GGUF models locally, expose OpenAI-compatible APIs.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#download" class="btn btn--primary btn--large">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></path>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download APK</span>
+      </a>
+      <a href="{{ '/docs/installation' | relative_url }}" class="btn btn--secondary btn--large">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M8 21h8"></path>
+          <path d="M12 17v4"></path>
+        </svg>
+        <span>Installation Guide</span>
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">Local Inference</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value">OpenAI</span>
+        <span class="stat-label">Compatible API</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value">Android</span>
+        <span class="stat-label">7.0+</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-value">ARM64</span>
+        <span class="stat-label">Optimized</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-indicator" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 5v14M19 12l-7 7-7-7"></path>
+    </svg>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features" aria-labelledby="features-title">
+  <div class="section-header">
+    <h2 id="features-title" class="section-title">Why PLLM?</h2>
+    <p class="section-subtitle">Built for developers who want complete control over their AI infrastructure</p>
+  </div>
+
+  <div class="features-grid">
+    <article class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M8 21h8"></path>
+          <path d="M12 17v4"></path>
+        </svg>
+      </div>
+      <h3 class="feature-title">100% Local</h3>
+      <p class="feature-description">Models run entirely on your device. No cloud dependency, no internet required after download, no data leaves your phone.</p>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="2" width="20" height="20" rx="2"></rect>
+          <path d="M12 8v8M8 12h8"></path>
+        </svg>
+      </div>
+      <h3 class="feature-title">OpenAI Compatible</h3>
+      <p class="feature-description">Drop-in replacement for OpenAI API. Works with OpenCode, Python SDK, VS Code, LangChain, and any OpenAI-compatible client.</p>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+      </div>
+      <h3 class="feature-title">Privacy First</h3>
+      <p class="feature-description">No accounts, no tracking, no mandatory analytics. Your models, your data, your rules. Android Keystore for secure key storage.</p>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <h3 class="feature-title">Real-Time Monitoring</h3>
+      <p class="feature-description">Live CPU, RAM, temperature, battery, and inference speed metrics. Benchmark suite with sustained inference testing.</p>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></path>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <h3 class="feature-title">GGUF Support</h3>
+      <p class="feature-description">All quantization levels (Q2_K–Q8_0, F16, BF16). Hugging Face integration, local import, SHA-256 verification.</p>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <path d="M12 8v8M8 12h8"></path>
+        </svg>
+      </div>
+      <h3 class="feature-title">Foldable Ready</h3>
+      <p class="feature-description">First-class Samsung Z Flip/Fold support. Cover screen widgets, Flex Mode layouts, hinge angle awareness.</p>
+    </article>
+  </div>
+</section>
+
+<!-- Download Section -->
+<section id="download" class="download" aria-labelledby="download-title">
+  <div class="download-container">
+    <div class="download-header">
+      <h2 id="download-title" class="section-title">Download PLLM</h2>
+      <p class="section-subtitle">Get the latest stable release for your Android device</p>
+    </div>
+
+    <div class="download-card">
+      <div class="download-info">
+        <div class="version-badge">
+          <span class="version-label">Latest Stable</span>
+          <span class="version-number" id="latest-version">v1.0.0</span>
+        </div>
+        <h3 class="download-title">PLLM v1.0.0</h3>
+        <p class="download-description">Production-ready release with full OpenAI-compatible API, GGUF model support, and Samsung foldable optimizations.</      </div>
+
+      <div class="download-actions">
+        <a href="https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/releases/latest" class="btn btn--primary btn--large btn--download" id="download-btn" target="_blank" rel="noopener">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></path>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download APK</span>
+          <span class="btn-arrow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+          </span>
+        </a>
+
+        <a href="https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/releases" class="btn btn--secondary btn--large" target="_blank" rel="noopener">
+          View All Releases
+        </a>
+      </div>
+
+      <div class="download-meta">
+        <div class="meta-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 17v4"></path>
+          </svg>
+          <span>ARM64 (arm64-v8a)</span>
+        </div>
+        <div class="meta-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Android 7.0+ (API 24+)</span>
+        </div>
+        <div class="meta-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Signed Release</span>
+        </div>
+        <div class="meta-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span id="checksum">SHA-256: <code>pending</code></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="download-notes">
+      <h4>Release Notes</h4>
+      <ul class="release-notes">
+        <li>✅ OpenAI-compatible REST API with SSE streaming</li>
+        <li>✅ GGUF model support (Q2_K–Q8_0, F16, BF16)</li>
+        <li>✅ Hugging Face model discovery & download</li>
+        <li>✅ Samsung Z Flip/Fold cover screen widgets</li>
+        <li>✅ Real-time performance monitoring & benchmarks</li>
+        <li>✅ Automation engine with event-driven rules</li>
+        <li>✅ Android Keystore security, AES-GCM encryption</li>
+      </ul>
+      <a href="https://github.com/Dandusnehith/PLLM-Phone-LLM-Hoster/releases" class="release-notes-link" target="_blank" rel="noopener">View full changelog →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Start Section -->
+<section class="quickstart" aria-labelledby="quickstart-title">
+  <div class="quickstart-container">
+    <div class="section-header">
+      <h2 id="quickstart-title" class="section-title">Get Started in 4 Steps</h2>
+      <p class="section-subtitle">From zero to local AI inference in minutes</p>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h3>Install PLLM</h3>
+          <p>Download the APK from the latest release and install on your Android device.</p>
+          <div class="step-code">
+            <code>./gradlew.bat installDebug</code>
+          </div>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h3>Download a Model</h3>
+          <p>Open Models → Discover, search for a GGUF model (e.g., Llama-3-8B-Instruct-Q4_K_M), tap Download.</p>
+          <div class="step-code">
+            <code>Models → Discover → Search → Download</code>
+          </div>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h3>Start Server</h3>
+          <p>Go to Server tab, tap Start Server. Note the Local URL and API Key.</p>
+          <div class="step-code">
+            <code>http://192.168.1.x:8080/v1</code>
+          </div>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h3>Connect & Inference</h3>
+          <p>Configure your client (OpenCode, Python, VS Code) with the endpoint and API key.</p>
+          <div class="step-code">
+            <code>opencode config set --endpoint http://PHONE_IP:8080/v1 --key YOUR_API_KEY</code>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Supported Devices -->
+<section class="devices" aria-labelledby="devices-title">
+  <div class="devices-container">
+    <div class="section-header">
+      <h2 id="devices-title" class="section-title">Supported Devices</h2>
+      <p class="section-subtitle">Tested and optimized across the Android ecosystem</p>
+    </div>
+
+    <div class="device-categories">
+      <div class="device-category">
+        <h3>Foldables</h3>
+        <ul class="device-list">
+          <li><strong>Samsung Galaxy Z Flip</strong> 3/4/5/6 — Full cover screen widgets</li>
+          <li><strong>Samsung Galaxy Z Fold</strong> 3/4/5/6 — Flex Mode layouts</li>
+          <li><strong>Google Pixel Fold</strong> — Dual screen support</li>
+          <li><strong>Motorola Razr</strong> — External display widgets</li>
+        </ul>
+      </div>
+
+      <div class="device-category">
+        <h3>Flagship Phones</h3>
+        <ul class="device-list">
+          <li><strong>Samsung Galaxy S</strong> 21/22/23/24 series</li>
+          <li><strong>Google Pixel</strong> 6/7/8/9 series</li>
+          <li><strong>OnePlus</strong> 9/10/11/12 series</li>
+          <li><strong>Xiaomi</strong> 12/13/14 series</li>
+        </ul>
+      </div>
+
+      <div class="device-category">
+        <h3>Mid-Range</h3>
+        <ul class="device-list">
+          <li><strong>Samsung Galaxy A</strong> 5x/7x series</li>
+          <li><strong>Pixel</strong> 6a/7a/8a</li>
+          <li><strong>Nothing Phone</strong> 1/2</li>
+          <li><strong>POCO</strong> F5/F6 series</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="requirements-box">
+      <h4>Minimum Requirements</h4>
+      <ul>
+        <li><strong>Android:</strong> 7.0 (API 24)</li>
+        <li><strong>Architecture:</strong> ARM64 (arm64-v8a)</li>
+        <li><strong>RAM:</strong> 4 GB minimum (8 GB+ recommended)</li>
+        <li><strong>Storage:</strong> 2 GB free (10 GB+ for models)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- API Reference Preview -->
+<section class="api-preview" aria-labelledby="api-title">
+  <div class="api-container">
+    <div class="section-header">
+      <h2 id="api-title" class="section-title">OpenAI-Compatible API</h2>
+      <p class="section-subtitle">Drop-in replacement for OpenAI API endpoints</p>
+    </div>
+
+    <div class="api-endpoints">
+      <article class="api-endpoint">
+        <div class="endpoint-header">
+          <span class="method method--get">GET</span>
+          <code class="endpoint-path">/health</code>
+        </div>
+        <p>Server health check. Returns model loaded status and uptime.</p>
+      </article>
+
+      <article class="api-endpoint">
+        <div class="endpoint-header">
+          <span class="method method--get">GET</span>
+          <code class="endpoint-path">/v1/models</code>
+        </div>
+        <p>List all available models on the device.</p>
+      </article>
+
+      <article class="api-endpoint">
+        <div class="endpoint-header">
+          <span class="method method--post">POST</span>
+          <code class="endpoint-path">/v1/chat/completions</code>
+        </div>
+        <p>Chat completions with full streaming support via SSE.</p>
+      </article>
+
+      <article class="api-endpoint">
+        <div class="endpoint-header">
+          <span class="method method--post">POST</span>
+          <code class="endpoint-path">/v1/completions</code>
+        </div>
+        <p>Text completions endpoint for non-chat use cases.</p>
+      </article>
+    </div>
+
+    <div class="api-example">
+      <h4>Python Example</h4>
+      <pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://192.168.1.100:8080/v1",
+    api_key="YOUR_API_KEY"
+)
+
+response = client.chat.completions.create(
+    model="llama-3-8b-instruct",
+    messages=[{"role": "user", "content": "Hello, PLLM!"}],
+    stream=True
+)
+
+for chunk in response:
+    print(chunk.choices[0].delta.content or "", end="", flush=True)</code></pre>
+    </div>
+
+    <a href="{{ '/docs/api' | relative_url }}" class="btn btn--secondary">View Full API Reference</a>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta" aria-labelledby="cta-title">
+  <div class="cta-content">
+    <h2 id="cta-title">Ready to run AI locally?</h2>
+    <p>Join developers running private AI on their own hardware. No subscriptions, no data collection, no compromises.</p>
+    <a href="#download" class="btn btn--primary btn--large">Download PLLM v1.0.0</a>
+  </div>
+</section>

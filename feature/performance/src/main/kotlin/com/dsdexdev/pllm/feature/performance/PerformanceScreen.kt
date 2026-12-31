@@ -10,41 +10,51 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dsdexdev.pllm.core.common.StatusType
 import com.dsdexdev.pllm.core.designsystem.components.MetricCard
 import com.dsdexdev.pllm.core.designsystem.components.ProgressRing
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
-import com.dsdexdev.pllm.core.designsystem.components.StatusType
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
 import com.dsdexdev.pllm.core.designsystem.theme.Typography
-
-/**
- * Performance Screen - Live Monitoring & Benchmarks
- */
+import com.dsdexdev.pllm.feature.performance.PerformanceViewModel
+import com.dsdexdev.pllm.feature.performance.PerformanceViewModel.BenchmarkType
+import com.dsdexdev.pllm.feature.performance.PerformanceViewModel.PerformanceProfile
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun PerformanceScreen(
-    viewModel: com.dsdexdev.pllm.MainViewModel,
     onNavigate: (String) -> Unit
 ) {
+    val viewModel: PerformanceViewModel = viewModel()
     val context = androidx.compose.ui.platform.LocalContext.current
     val colors = pllmColors()
 
-    val selectedTab = remember { mutableStateOf(0) }
+    val selectedTab = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
     val tabs = listOf("Live", "Benchmarks", "History", "Profiles")
+
+    val cpuUsage by viewModel.cpuUsage.collectAsStateWithLifecycle()
+    val memoryUsage by viewModel.memoryUsage.collectAsStateWithLifecycle()
+    val temperature by viewModel.temperature.collectAsStateWithLifecycle()
+    val batteryLevel by viewModel.batteryLevel.collectAsStateWithLifecycle()
+    val tokensPerSecond by viewModel.tokensPerSecond.collectAsStateWithLifecycle()
+    val promptSpeed by viewModel.promptProcessingSpeed.collectAsStateWithLifecycle()
+    val benchmarks by viewModel.benchmarks.collectAsStateWithLifecycle()
+    val runningBenchmark by viewModel.runningBenchmark.collectAsStateWithLifecycle()
+    val benchmarkProgress by viewModel.benchmarkProgress.collectAsStateWithLifecycle()
+    val selectedProfile by viewModel.selectedProfile.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -94,20 +104,41 @@ fun PerformanceScreen(
         // Content
         Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             when (selectedTab.value) {
-                0 -> LiveMonitoringTab()
-                1 -> BenchmarksTab()
-                2 -> HistoryTab()
-                3 -> ProfilesTab()
+                0 -> LiveMonitoringTab(
+                    cpuUsage = cpuUsage,
+                    memoryUsage = memoryUsage,
+                    temperature = temperature,
+                    batteryLevel = batteryLevel,
+                    tokensPerSecond = tokensPerSecond,
+                    promptSpeed = promptSpeed
+                )
+                1 -> BenchmarksTab(
+                    runningBenchmark = runningBenchmark,
+                    benchmarkProgress = benchmarkProgress,
+                    onRunBenchmark = { type -> viewModel.runBenchmark(type) }
+                )
+                2 -> HistoryTab(benchmarks = benchmarks)
+                3 -> ProfilesTab(
+                    selectedProfile = selectedProfile,
+                    onProfileChange = { viewModel.setProfile(it) }
+                )
             }
         }
     }
 }
 
 @Composable
-fun LiveMonitoringTab() {
+fun LiveMonitoringTab(
+    cpuUsage: Float,
+    memoryUsage: Float,
+    temperature: Float,
+    batteryLevel: Int,
+    tokensPerSecond: Float,
+    promptSpeed: Float
+) {
     val colors = pllmColors()
 
-    LazyColumn(
+    androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -119,16 +150,16 @@ fun LiveMonitoringTab() {
             ) {
                 MetricCard(
                     title = "CPU Usage",
-                    value = "23%",
+                    value = String.format("%.1f", cpuUsage),
                     unit = "%",
                     icon = { Icon(androidx.compose.material.icons.filled.Memory, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp)) },
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
                     title = "Memory",
-                    value = "2.4",
-                    unit = "GB / 8GB",
-                    icon = { Icon(androidx.compose.material.icons.filed.Storage, contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp)) },
+                    value = String.format("%.1f", memoryUsage),
+                    unit = "MB",
+                    icon = { Icon(androidx.compose.material.icons.filled.Storage, contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -141,16 +172,16 @@ fun LiveMonitoringTab() {
             ) {
                 MetricCard(
                     title = "Temperature",
-                    value = "42",
+                    value = String.format("%.1f", temperature),
                     unit = "°C",
-                    icon = { Icon(androidx.compose.material.icons.filed.Thermostat, contentDescription = null, tint = colors.warning, modifier = Modifier.size(20.dp)) },
+                    icon = { Icon(androidx.compose.material.icons.filled.Thermostat, contentDescription = null, tint = colors.warning, modifier = Modifier.size(20.dp)) },
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
                     title = "Battery",
-                    value = "78",
+                    value = batteryLevel.toString(),
                     unit = "%",
-                    icon = { Icon(androidx.compose.material.icons.filed.BatteryFull, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(20.dp)) },
+                    icon = { Icon(androidx.compose.material.icons.filled.BatteryFull, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(20.dp)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -162,7 +193,7 @@ fun LiveMonitoringTab() {
         }
 
         item {
-            androidx.compose.material3.Card(
+            Card(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = colors.surfaceCard),
                 shape = MaterialTheme.shapes.medium
@@ -173,11 +204,11 @@ fun LiveMonitoringTab() {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Tokens per Second", style = Typography.BodyMedium, color = colors.textSecondary)
-                        Text("12.4 tok/s", style = Typography.TitleLarge.copy(fontWeight = FontWeight.Bold), color = colors.purple500)
+                        Text(String.format("%.1f tok/s", tokensPerSecond), style = Typography.TitleLarge.copy(fontWeight = FontWeight.Bold), color = colors.purple500)
                     }
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = 0.62f,
+                    LinearProgressIndicator(
+                        progress = (tokensPerSecond / 50).coerceIn(0f, 1f),
                         modifier = Modifier.fillMaxWidth(),
                         colors = androidx.compose.material3.LinearProgressIndicatorDefaults.linearProgressIndicatorColors(
                             color = colors.purple500,
@@ -195,16 +226,16 @@ fun LiveMonitoringTab() {
             ) {
                 MetricCard(
                     title = "Prompt Processing",
-                    value = "45.2",
+                    value = String.format("%.1f", promptSpeed),
                     unit = "tok/s",
-                    icon = { Icon(androidx.compose.material.icons.filed.Speed, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp)) },
+                    icon = { Icon(androidx.compose.material.icons.filled.Speed, contentDescription = null, tint = colors.info, modifier = Modifier.size(20.dp)) },
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
                     title = "Generation",
-                    value = "12.4",
+                    value = String.format("%.1f", tokensPerSecond),
                     unit = "tok/s",
-                    icon = { Icon(androidx.compose.material.icons.filed.Speed, contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp)) },
+                    icon = { Icon(androidx.compose.material.icons.filled.Speed, contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -216,16 +247,22 @@ fun LiveMonitoringTab() {
         }
 
         item {
-            ThermalStatusCard()
+            ThermalStatusCard(temperature = temperature)
         }
     }
 }
 
 @Composable
-fun ThermalStatusCard() {
+fun ThermalStatusCard(temperature: Float) {
     val colors = pllmColors()
 
-    androidx.compose.material3.Card(
+    val status = when {
+        temperature < 50 -> StatusType.ACTIVE
+        temperature < 75 -> StatusType.WARNING
+        else -> StatusType.ERROR
+    }
+
+    Card(
         modifier = Modifier.fillMaxWidth(),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = colors.surfaceCard),
         shape = MaterialTheme.shapes.medium
@@ -240,7 +277,11 @@ fun ThermalStatusCard() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    StatusIndicator(status = StatusType.ACTIVE, size = 10, showLabel = true, label = "Normal")
+                    StatusIndicator(status = status, size = 10, showLabel = true, label = when (status) {
+                        StatusType.ACTIVE -> "Normal"
+                        StatusType.WARNING -> "Warm"
+                        else -> "Critical"
+                    })
                 }
             }
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
@@ -251,7 +292,7 @@ fun ThermalStatusCard() {
             ) {
                 MetricCard(
                     title = "Current",
-                    value = "42",
+                    value = String.format("%.1f", temperature),
                     unit = "°C",
                     modifier = Modifier.weight(1f)
                 )
@@ -273,10 +314,14 @@ fun ThermalStatusCard() {
 }
 
 @Composable
-fun BenchmarksTab() {
+fun BenchmarksTab(
+    runningBenchmark: String?,
+    benchmarkProgress: Float,
+    onRunBenchmark: (PerformanceViewModel.BenchmarkType) -> Unit
+) {
     val colors = pllmColors()
 
-    LazyColumn(
+    androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -284,25 +329,132 @@ fun BenchmarksTab() {
             Text("Run Benchmarks", style = Typography.TitleMedium, color = colors.textPrimary)
         }
 
-        items(listOf(
-            BenchmarkItem("Model Load", "Measure model loading time", androidx.compose.material.icons.filed.Download, "~5s"),
-            BenchmarkItem("Short Prompt", "100 token prompt, 50 token response", androidx.compose.material.icons.filed.Chat, "~2s"),
-            BenchmarkItem("Long Prompt", "2000 token prompt, 100 token response", androidx.compose.material.icons.filed.Chat, "~8s"),
-            BenchmarkItem("Token Generation", "Sustained 500 token generation", androidx.compose.material.icons.filed.Speed, "~15s"),
-            BenchmarkItem("Context Performance", "Various context lengths", androidx.compose.material.icons.filed.Memory, "~30s"),
-            BenchmarkItem("Sustained Inference", "10 min continuous generation", androidx.compose.material.icons.filed.MonitorHeart, "~10m"),
-            BenchmarkItem("Server Request", "End-to-end API latency", androidx.compose.material.icons.filed.Dns, "~3s")
-        )) { benchmark ->
-            BenchmarkCard(benchmark = benchmark)
+        items(PerformanceViewModel.BenchmarkType.values()) { type ->
+            BenchmarkCard(
+                benchmark = BenchmarkItem(
+                    name = type.name.replace("_", " "),
+                    description = getBenchmarkDescription(type),
+                    icon = getBenchmarkIcon(type),
+                    duration = getBenchmarkDuration(type)
+                ),
+                isRunning = runningBenchmark == type.name,
+                progress = if (runningBenchmark == type.name) benchmarkProgress else 0f,
+                onRun = { onRunBenchmark(type) }
+            )
         }
     }
 }
 
 @Composable
-fun BenchmarkCard(benchmark: BenchmarkItem) {
+fun BenchmarkCard(
+    benchmark: BenchmarkItem,
+    isRunning: Boolean,
+    progress: Float,
+    onRun: () -> Unit
+) {
     val colors = pllmColors()
 
-    androidx.compose.material3.Card(
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = colors.surfaceCard),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                        .background(colors.purple500.copy(alpha = 0.2f))
+                ) {
+                    Icon(benchmark.icon, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(24.dp).align(Alignment.Center))
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(benchmark.name, style = Typography.TitleMedium, color = colors.textPrimary)
+                    Text(benchmark.description, style = Typography.BodySmall, color = colors.textSecondary)
+                }
+            }
+
+            if (isRunning) {
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LinearProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.LinearProgressIndicatorDefaults.linearProgressIndicatorColors(
+                            color = colors.purple500,
+                            trackColor = colors.surfaceBorder
+                        )
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Running… ${(progress * 100).toInt()}%", style = Typography.BodySmall, color = colors.textSecondary)
+                        Text("Est. ${benchmark.duration}", style = Typography.BodySmall, color = colors.textTertiary)
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(benchmark.duration, style = Typography.BodyMedium, color = colors.textTertiary)
+                    androidx.compose.material3.FilledButton(onClick = onRun) {
+                        Text("Run")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HistoryTab(benchmarks: List<com.dsdexdev.pllm.core.database.BenchmarkEntity>) {
+    val colors = pllmColors()
+
+    if (benchmarks.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Icon(androidx.compose.material.icons.filled.History, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(64.dp))
+                Text("No benchmarks yet", style = Typography.TitleMedium, color = colors.textSecondary)
+                Text("Run benchmarks to see history", style = Typography.BodyMedium, color = colors.textTertiary)
+            }
+        }
+    } else {
+        androidx.compose.foundation.lazy.LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(benchmarks) { benchmark ->
+                BenchmarkHistoryItem(benchmark = benchmark)
+            }
+        }
+    }
+}
+
+@Composable
+fun BenchmarkHistoryItem(benchmark: com.dsdexdev.pllm.core.database.BenchmarkEntity) {
+    val colors = pllmColors()
+
+    Card(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = colors.surfaceCard),
         shape = MaterialTheme.shapes.medium
@@ -316,81 +468,61 @@ fun BenchmarkCard(benchmark: BenchmarkItem) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    .background(colors.purple500.copy(alpha = 0.2f))
+                    .background(if (benchmark.success) colors.success.copy(alpha = 0.2f) else colors.error.copy(alpha = 0.2f))
             ) {
-                Icon(benchmark.icon, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(24.dp).align(Alignment.Center))
+                Icon(if (benchmark.success) androidx.compose.material.icons.filled.CheckCircle else androidx.compose.material.icons.filled.Error, contentDescription = null, tint = if (benchmark.success) colors.success else colors.error, modifier = Modifier.size(24.dp).align(Alignment.Center))
             }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(benchmark.name, style = Typography.TitleMedium, color = colors.textPrimary)
-                Text(benchmark.description, style = Typography.BodySmall, color = colors.textSecondary)
+                Text(benchmark.benchmarkType.replace("_", " "), style = Typography.TitleMedium, color = colors.textPrimary)
+                Text("Model: ${benchmark.modelId} • ${benchmark.durationMs}ms", style = Typography.BodySmall, color = colors.textSecondary)
             }
-            Column(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(benchmark.duration, style = Typography.BodyMedium, color = colors.textTertiary)
-                androidx.compose.material3.TextButton(onClick = { /* run benchmark */ }) {
-                    Text("Run")
-                }
-            }
-        }
-    }
-}
-
-data class BenchmarkItem(
-    val name: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val duration: String
-)
-
-@Composable
-fun HistoryTab() {
-    val colors = pllmColors()
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Icon(androidx.compose.material.icons.filed.History, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(64.dp))
-            Text("No benchmarks yet", style = Typography.TitleMedium, color = colors.textSecondary)
-            Text("Run benchmarks to see history", style = Typography.BodyMedium, color = colors.textTertiary)
+            Text(
+                if (benchmark.success) "Success" : "Failed",
+                style = Typography.BodyMedium.copy(fontWeight = FontWeight.Bold),
+                color = if (benchmark.success) colors.success else colors.error
+            )
         }
     }
 }
 
 @Composable
-fun ProfilesTab() {
+fun ProfilesTab(
+    selectedProfile: PerformanceProfile,
+    onProfileChange: (PerformanceProfile) -> Unit
+) {
     val colors = pllmColors()
 
-    LazyColumn(
+    androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(listOf(
-            ProfileItem("Battery Saver", "Minimize power consumption", "Low performance", androidx.compose.material.icons.filed.BatteryFull, false),
-            ProfileItem("Balanced", "Good performance, reasonable power", "Recommended", androidx.compose.material.icons.filed.Balance, true),
-            ProfileItem("Performance", "Maximum speed, higher power usage", "High performance", androidx.compose.material.icons.filed.Speed, false),
-            ProfileItem("Custom", "Configure your own settings", "Custom", androidx.compose.material.icons.filed.Settings, false)
-        )) { profile ->
-            ProfileCard(profile = profile)
+        items(PerformanceProfile.values()) { profile ->
+            ProfileCard(
+                profile = ProfileItem(
+                    name = profile.name,
+                    description = getProfileDescription(profile),
+                    badge = if (profile == PerformanceProfile.BALANCED) "Recommended" else "",
+                    icon = getProfileIcon(profile),
+                    isSelected = profile == selectedProfile
+                ),
+                onClick = { onProfileChange(profile) }
+            )
         }
     }
 }
 
 @Composable
-fun ProfileCard(profile: ProfileItem) {
+fun ProfileCard(profile: ProfileItem, onClick: () -> Unit) {
     val colors = pllmColors()
 
-    androidx.compose.material3.Card(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+            .combinedClickable(onClick = onClick),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = if (profile.isSelected) colors.purple500.copy(alpha = 0.1f) else colors.surfaceCard
         ),
@@ -426,11 +558,18 @@ fun ProfileCard(profile: ProfileItem) {
                 Text(profile.description, style = Typography.BodySmall, color = colors.textSecondary)
             }
             if (profile.isSelected) {
-                Icon(androidx.compose.material.icons.filed.Check, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(24.dp))
+                Icon(androidx.compose.material.icons.filled.Check, contentDescription = null, tint = colors.purple500, modifier = Modifier.size(24.dp))
             }
         }
     }
 }
+
+data class BenchmarkItem(
+    val name: String,
+    val description: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val duration: String
+)
 
 data class ProfileItem(
     val name: String,
@@ -439,3 +578,47 @@ data class ProfileItem(
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val isSelected: Boolean
 )
+
+private fun getBenchmarkDescription(type: PerformanceViewModel.BenchmarkType): String = when (type) {
+    PerformanceViewModel.BenchmarkType.MODEL_LOAD -> "Measure model loading time"
+    PerformanceViewModel.BenchmarkType.SHORT_PROMPT -> "100 token prompt, 50 token response"
+    PerformanceViewModel.BenchmarkType.LONG_PROMPT -> "2000 token prompt, 100 token response"
+    PerformanceViewModel.BenchmarkType.TOKEN_GENERATION -> "Sustained 500 token generation"
+    PerformanceViewModel.BenchmarkType.CONTEXT_PERFORMANCE -> "Various context lengths"
+    PerformanceViewModel.BenchmarkType.SUSTAINED_INFERENCE -> "10 min continuous generation"
+    PerformanceViewModel.BenchmarkType.SERVER_REQUEST -> "End-to-end API latency"
+}
+
+private fun getBenchmarkIcon(type: PerformanceViewModel.BenchmarkType): androidx.compose.ui.graphics.vector.ImageVector = when (type) {
+    PerformanceViewModel.BenchmarkType.MODEL_LOAD -> androidx.compose.material.icons.filled.Download
+    PerformanceViewModel.BenchmarkType.SHORT_PROMPT -> androidx.compose.material.icons.filled.Chat
+    PerformanceViewModel.BenchmarkType.LONG_PROMPT -> androidx.compose.material.icons.filled.Chat
+    PerformanceViewModel.BenchmarkType.TOKEN_GENERATION -> androidx.compose.material.icons.filled.Speed
+    PerformanceViewModel.BenchmarkType.CONTEXT_PERFORMANCE -> androidx.compose.material.icons.filled.Memory
+    PerformanceViewModel.BenchmarkType.SUSTAINED_INFERENCE -> androidx.compose.material.icons.filled.MonitorHeart
+    PerformanceViewModel.BenchmarkType.SERVER_REQUEST -> androidx.compose.material.icons.filled.Dns
+}
+
+private fun getBenchmarkDuration(type: PerformanceViewModel.BenchmarkType): String = when (type) {
+    PerformanceViewModel.BenchmarkType.MODEL_LOAD -> "~5s"
+    PerformanceViewModel.BenchmarkType.SHORT_PROMPT -> "~2s"
+    PerformanceViewModel.BenchmarkType.LONG_PROMPT -> "~8s"
+    PerformanceViewModel.BenchmarkType.TOKEN_GENERATION -> "~15s"
+    PerformanceViewModel.BenchmarkType.CONTEXT_PERFORMANCE -> "~30s"
+    PerformanceViewModel.BenchmarkType.SUSTAINED_INFERENCE -> "~10m"
+    PerformanceViewModel.BenchmarkType.SERVER_REQUEST -> "~3s"
+}
+
+private fun getProfileDescription(profile: PerformanceProfile): String = when (profile) {
+    PerformanceProfile.BATTERY_SAVER -> "Minimize power consumption"
+    PerformanceProfile.BALANCED -> "Good performance, reasonable power"
+    PerformanceProfile.PERFORMANCE -> "Maximum speed, higher power usage"
+    PerformanceProfile.CUSTOM -> "Configure your own settings"
+}
+
+private fun getProfileIcon(profile: PerformanceProfile): androidx.compose.ui.graphics.vector.ImageVector = when (profile) {
+    PerformanceProfile.BATTERY_SAVER -> androidx.compose.material.icons.filled.BatteryFull
+    PerformanceProfile.BALANCED -> androidx.compose.material.icons.filled.Balance
+    PerformanceProfile.PERFORMANCE -> androidx.compose.material.icons.filled.Speed
+    PerformanceProfile.CUSTOM -> androidx.compose.material.icons.filled.Settings
+}

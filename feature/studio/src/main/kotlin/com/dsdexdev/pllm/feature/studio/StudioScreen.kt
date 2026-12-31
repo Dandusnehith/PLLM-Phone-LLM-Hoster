@@ -30,17 +30,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dsdexdev.pllm.core.common.FinishReason
-import com.dsdexdev.pllm.core.common.GenerationConfig
 import com.dsdexdev.pllm.core.common.InferenceState
+import com.dsdexdev.pllm.core.common.StatusType
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
-import com.dsdexdev.pllm.core.designsystem.components.StatusType
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
 import com.dsdexdev.pllm.core.designsystem.theme.Typography
 import com.dsdexdev.pllm.inference.api.InferenceEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 /**
  * Studio Screen - AI Chat Interface
@@ -51,14 +50,14 @@ fun StudioScreen(
     viewModel: com.dsdexdev.pllm.MainViewModel,
     onNavigate: (String) -> Unit
 ) {
+    val studioViewModel = viewModel<StudioViewModel>()
     val context = LocalContext.current
     val colors = pllmColors()
 
     val inferenceState by viewModel.inferenceEngine.stateFlow.collectAsStateWithLifecycle()
+    val messages by studioViewModel.messages.collectAsStateWithLifecycle()
+    val isGenerating by studioViewModel.isGenerating.collectAsStateWithLifecycle()
     val messageText = remember { mutableStateOf("") }
-    val messages = remember { mutableStateOf<List<ChatMessage>>(listOf()) }
-    val isGenerating = remember { mutableStateOf(false) }
-    val selectedModel = remember { mutableStateOf<String?>(inferenceState.currentModelId) }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -67,15 +66,15 @@ fun StudioScreen(
         // Header
         StudioHeader(
             inferenceState = inferenceState,
-            selectedModel = selectedModel.value,
+            selectedModel = inferenceState.currentModelId,
             onModelClick = { /* show model picker */ },
             onSettingsClick = { /* show settings */ },
-            onNewChatClick = { messages.value = emptyList() }
+            onNewChatClick = { studioViewModel.newConversation() }
         )
 
         // Chat Messages
         Box(modifier = Modifier.fillMaxSize().weight(1f).padding(16.dp)) {
-            if (messages.value.isEmpty()) {
+            if (messages.isEmpty()) {
                 EmptyChatState()
             } else {
                 LazyColumn(
@@ -83,7 +82,7 @@ fun StudioScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     reverseLayout = true
                 ) {
-                    items(messages.value.reversed()) { message ->
+                    items(messages.reversed()) { message ->
                         ChatMessageBubble(message = message)
                     }
                 }
@@ -94,13 +93,12 @@ fun StudioScreen(
         StudioInput(
             messageText = messageText,
             onSend = { text ->
-                sendMessage(text, messages, inferenceState, viewModel.inferenceEngine, isGenerating)
+                studioViewModel.sendMessage(text)
             },
             onStop = {
-                viewModel.inferenceEngine.cancelGeneration()
-                isGenerating.value = false
+                studioViewModel.stopGeneration()
             },
-            isGenerating = isGenerating.value,
+            isGenerating = isGenerating,
             inferenceState = inferenceState
         )
     }
@@ -138,7 +136,7 @@ fun StudioHeader(
                 size = 8
             )
             androidx.compose.material3.IconButton(onClick = onModelClick) {
-                Icon(androidx.compose.material.icons.filled.Model, contentDescription = "Select Model", tint = colors.textSecondary)
+                Icon(androidx.compose.material.icons.filled.Psychology, contentDescription = "Select Model", tint = colors.textSecondary)
             }
             androidx.compose.material3.IconButton(onClick = onNewChatClick) {
                 Icon(androidx.compose.material.icons.filled.Add, contentDescription = "New Chat", tint = colors.textSecondary)
@@ -170,7 +168,7 @@ fun EmptyChatState() {
 }
 
 @Composable
-fun ChatMessageBubble(message: ChatMessage) {
+fun ChatMessageBubble(message: StudioViewModel.ChatMessage) {
     val colors = pllmColors()
     val isUser = message.role == "user"
 
@@ -210,7 +208,7 @@ fun StudioInput(
     messageText: androidx.compose.runtime.MutableState<String>,
     onSend: (String) -> Unit,
     onStop: () -> Unit,
-    isGenerating: androidx.compose.runtime.MutableState<Boolean>,
+    isGenerating: Boolean,
     inferenceState: InferenceState
 ) {
     val colors = pllmColors()
@@ -220,7 +218,7 @@ fun StudioInput(
             .fillMaxWidth()
             .padding(16.dp)
     ) {
-        if (isGenerating.value) {
+        if (isGenerating) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -274,55 +272,4 @@ fun StudioInput(
             }
         }
     }
-}
-
-data class ChatMessage(
-    val role: String,
-    val content: String,
-    val timestamp: Long = System.currentTimeMillis()
-)
-
-private fun sendMessage(
-    text: String,
-    messages: androidx.compose.runtime.MutableState<List<ChatMessage>>,
-    inferenceState: InferenceState,
-    inferenceEngine: com.dsdexdev.pllm.inference.api.InferenceEngine,
-    isGenerating: androidx.compose.runtime.MutableState<Boolean>
-) {
-    if (text.isBlank() || isGenerating.value) return
-
-    val userMessage = ChatMessage(role = "user", content = text)
-    messages.value = messages.value + userMessage
-    isGenerating.value = true
-
-    // Generate response
-    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-        val config = GenerationConfig(
-            maxTokens = 2048,
-            temperature = 0.7f,
-            topP = 0.9f,
-            stream = true
-        )
-
-        val prompt = buildPrompt(messages.value + userMessage)
-
-        inferenceEngine.generateStream(prompt, config) { token ->
-            // This would need to be handled on UI thread
-        }.onSuccess { result ->
-            val assistantMessage = ChatMessage(role = "assistant", content = result.text)
-            messages.value = messages.value + assistantMessage
-            isGenerating.value = false
-        }.onFailure { error ->
-            isGenerating.value = false
-        }
-    }
-}
-
-private fun buildPrompt(messages: List<ChatMessage>): String {
-    val sb = StringBuilder()
-    for (msg in messages) {
-        sb.append("<|${msg.role}|>\n${msg.content}\n")
-    }
-    sb.append("<|assistant|>\n")
-    return sb.toString()
 }
