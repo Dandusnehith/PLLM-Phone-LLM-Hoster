@@ -160,7 +160,7 @@ git submodule update --init --recursive
 
 1. Go to **Server** tab
 2. Tap **Start Server**
-3. Note the **Local URL** (e.g., `http://192.168.1.100:8080/v1`) and **API Key**
+3. Note the **Local URL** (e.g., `http://⬛⬛⬛⬛⬛/v1`) and **API Key**
 
 ### 4. Connect from Your Computer
 
