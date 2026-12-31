@@ -6,10 +6,18 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import android.view.WindowManager
+import androidx.window.layout.WindowInfoTracker
+import androidx.window.layout.WindowLayoutInfo
 import com.dsdexdev.pllm.core.common.DeviceInfo
 import com.dsdexdev.pllm.core.common.FoldableType
 import com.dsdexdev.pllm.core.common.Result
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -30,6 +38,13 @@ class DeviceDetector(private val context: Context) {
             val totalRam = getTotalRam()
             val availableRam = memoryInfo.availMem
             val storage = getStorageInfo()
+            val isFoldable = isFoldableDevice()
+            val foldableType = detectFoldableType()
+            val hasGpu = hasGpuSupport()
+            val gpuInfo = getGpuInfo()
+            val npuInfo = getNpuInfo()
+            val batteryCapacity = getBatteryCapacity()
+            val screenMetrics = getScreenMetrics()
 
             DeviceInfo(
                 model = Build.MODEL,
@@ -45,16 +60,16 @@ class DeviceDetector(private val context: Context) {
                 availableRamBytes = availableRam,
                 totalStorageBytes = storage.total,
                 availableStorageBytes = storage.available,
-                isFoldable = isFoldableDevice(),
-                foldableType = detectFoldableType(),
-                hasGpu = hasGpuSupport(),
-                gpuInfo = getGpuInfo(),
-                npuInfo = getNpuInfo(),
+                isFoldable = isFoldable,
+                foldableType = foldableType,
+                hasGpu = hasGpu,
+                gpuInfo = gpuInfo,
+                npuInfo = npuInfo,
                 thermalThrottlingSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
-                batteryCapacityMah = getBatteryCapacity(),
-                screenDensity = context.resources.displayMetrics.density,
-                screenWidth = context.resources.displayMetrics.widthPixels,
-                screenHeight = context.resources.displayMetrics.heightPixels
+                batteryCapacityMah = batteryCapacity,
+                screenDensity = screenMetrics.density,
+                screenWidth = screenMetrics.widthPixels,
+                screenHeight = screenMetrics.heightPixels
             )
         }
     }
@@ -66,6 +81,47 @@ class DeviceDetector(private val context: Context) {
         Result.runCatching {
             val deviceInfo = getDeviceInfo().getOrThrow()
             classifyPerformanceTier(deviceInfo)
+        }
+    }
+
+    /**
+     * Get recommended inference settings for this device.
+     */
+    suspend fun getRecommendedInferenceSettings(): Result<InferenceRecommendation> = withContext(Dispatchers.IO) {
+        Result.runCatching {
+            val deviceInfo = getDeviceInfo().getOrThrow()
+            val tier = getPerformanceTier().getOrThrow()
+
+            InferenceRecommendation(
+                deviceTier = tier,
+                recommendedThreadCount = calculateThreadCount(deviceInfo),
+                recommendedContextLength = calculateContextLength(deviceInfo, tier),
+                recommendedGpuLayers = if (deviceInfo.hasGpu) 99 else 0,
+                recommendedBatchSize = calculateBatchSize(deviceInfo, tier),
+                useMlock = deviceInfo.totalRamBytes > 6L * 1024 * 1024 * 1024, // > 6GB
+                useMmap = true,
+                maxConcurrentRequests = calculateMaxConcurrent(tier),
+                memoryLimitMB = calculateMemoryLimit(deviceInfo),
+                warnings = generateWarnings(deviceInfo, tier)
+            )
+        }
+    }
+
+    /**
+     * Observe fold state changes using Jetpack WindowManager.
+     */
+    fun observeFoldState(): Flow<FoldState> = callbackFlow {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val windowInfoTracker = WindowInfoTracker.getOrCreate(context)
+            val subscription = windowInfoTracker.windowLayoutInfo(context).collect { windowLayoutInfo ->
+                val foldState = parseFoldState(windowLayoutInfo)
+                trySend(foldState)
+            }
+            awaitClose { subscription.cancel() }
+        } else {
+            // Fallback for older API levels
+            trySend(FoldState.UNKNOWN)
+            awaitClose {}
         }
     }
 
@@ -86,7 +142,8 @@ class DeviceDetector(private val context: Context) {
     private fun isFoldableDevice(): Boolean {
         return context.packageManager.hasSystemFeature(PackageManager.FEATURE_FOLDABLE) ||
                context.resources.getBoolean(android.R.bool.config_isFoldable) ||
-               isSamsungFoldable()
+               isSamsungFoldable() ||
+               isGoogleFoldable()
     }
 
     private fun isSamsungFoldable(): Boolean {
@@ -95,6 +152,11 @@ class DeviceDetector(private val context: Context) {
                 Build.MODEL.contains("Flip", ignoreCase = true) ||
                 Build.MODEL.contains("Z Fold", ignoreCase = true) ||
                 Build.MODEL.contains("Z Flip", ignoreCase = true))
+    }
+
+    private fun isGoogleFoldable(): Boolean {
+        return Build.MANUFACTURER.equals("google", ignoreCase = true) &&
+               Build.MODEL.contains("Fold", ignoreCase = true)
     }
 
     private fun detectFoldableType(): FoldableType {
@@ -117,12 +179,10 @@ class DeviceDetector(private val context: Context) {
     }
 
     private fun getGpuInfo(): String {
-        // Try to get GPU renderer info via EGL
         return try {
             val egl = android.opengl.EGLContext.getEGL()
             val display = egl.eglGetDisplay(android.opengl.EGL14.EGL_DEFAULT_DISPLAY)
-            val version = android.opengl.EGL14.eglQueryString(display, android.opengl.EGL14.EGL_VERSION)
-            val vendor = android.opengl.EGL14.eglQueryString(display, android.opengl.EGL14.EGL_VENDOR)
+            val vendor = egl.eglQueryString(display, android.opengl.EGL14.EGL_VENDOR)
             val renderer = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_RENDERER)
             val glVersion = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_VERSION)
             "$vendor | $renderer | GL: $glVersion"
@@ -151,6 +211,31 @@ class DeviceDetector(private val context: Context) {
         }
     }
 
+    private fun getScreenMetrics(): android.util.DisplayMetrics {
+        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val metrics = android.util.DisplayMetrics()
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        return metrics
+    }
+
+    private fun parseFoldState(windowLayoutInfo: WindowLayoutInfo): FoldState {
+        val displayFeatures = windowLayoutInfo.displayFeatures
+        if (displayFeatures.isEmpty()) {
+            return FoldState.FLAT
+        }
+
+        for (feature in displayFeatures) {
+            if (feature is androidx.window.layout.FoldingFeature) {
+                return when (feature.state) {
+                    androidx.window.layout.FoldingFeature.State.FLAT -> FoldState.FLAT
+                    androidx.window.layout.FoldingFeature.State.HALF_OPENED -> FoldState.HALF_OPENED
+                    else -> FoldState.UNKNOWN
+                }
+            }
+        }
+        return FoldState.UNKNOWN
+    }
+
     private fun classifyPerformanceTier(deviceInfo: DeviceInfo): PerformanceTier {
         val ramGb = deviceInfo.totalRamBytes / (1024 * 1024 * 1024)
         val storageGb = deviceInfo.totalStorageBytes / (1024 * 1024 * 1024)
@@ -174,29 +259,6 @@ class DeviceDetector(private val context: Context) {
 
         // Entry-level (< 4GB RAM)
         return PerformanceTier.ENTRY_LEVEL
-    }
-
-    /**
-     * Get recommended inference settings for this device.
-     */
-    suspend fun getRecommendedInferenceSettings(): Result<InferenceRecommendation> = withContext(Dispatchers.IO) {
-        Result.runCatching {
-            val deviceInfo = getDeviceInfo().getOrThrow()
-            val tier = getPerformanceTier().getOrThrow()
-
-            InferenceRecommendation(
-                deviceTier = tier,
-                recommendedThreadCount = calculateThreadCount(deviceInfo),
-                recommendedContextLength = calculateContextLength(deviceInfo, tier),
-                recommendedGpuLayers = if (deviceInfo.hasGpu) 99 else 0,
-                recommendedBatchSize = calculateBatchSize(deviceInfo, tier),
-                useMlock = deviceInfo.totalRamBytes > 6L * 1024 * 1024 * 1024, // > 6GB
-                useMmap = true,
-                maxConcurrentRequests = calculateMaxConcurrent(tier),
-                memoryLimitMB = calculateMemoryLimit(deviceInfo),
-                warnings = generateWarnings(deviceInfo, tier)
-            )
-        }
     }
 
     private fun calculateThreadCount(deviceInfo: DeviceInfo): Int {
@@ -279,6 +341,15 @@ enum class PerformanceTier {
 
     val displayName: String
     val description: String
+}
+
+/**
+ * Fold state from WindowManager.
+ */
+enum class FoldState {
+    FLAT,
+    HALF_OPENED,
+    UNKNOWN
 }
 
 /**
