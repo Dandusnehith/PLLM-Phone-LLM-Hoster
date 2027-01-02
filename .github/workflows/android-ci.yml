@@ -44,10 +44,10 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 
       - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew.bat
+        run: chmod +x ./gradlew
 
       - name: Build with Gradle (Debug)
-        run: ./gradlew.bat assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -81,7 +81,7 @@ jobs:
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
 
       - name: Run Lint
-        run: ./gradlew.bat lint --no-daemon --stacktrace
+        run: ./gradlew lint --no-daemon --stacktrace
 
       - name: Upload Lint Report
         uses: actions/upload-artifact@v4
@@ -115,7 +115,7 @@ jobs:
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
 
       - name: Run Unit Tests
-        run: ./gradlew.bat test --no-daemon --stacktrace
+        run: ./gradlew test --no-daemon --stacktrace
 
       - name: Upload Test Report
         uses: actions/upload-artifact@v4
@@ -152,13 +152,13 @@ jobs:
           cmake-version: ${{ env.ANDROID_CMAKE_VERSION }}
 
       - name: Build Native Library (ARM64)
-        run: ./gradlew.bat :inference:native:externalNativeBuildDebug --no-daemon --stacktrace -Pandroid.abiFilters=arm64-v8a
+        run: ./gradlew :inference:native:externalNativeBuildDebug --no-daemon --stacktrace -Pandroid.abiFilters=arm64-v8a
 
       - name: Build Native Library (ARMv7)
-        run: ./gradlew.bat :inference:native:externalNativeBuildDebug --no-daemon --stacktrace -Pandroid.abiFilters=armeabi-v7a
+        run: ./gradlew :inference:native:externalNativeBuildDebug --no-daemon --stacktrace -Pandroid.abiFilters=armeabi-v7a
 
       - name: Build Native Library (x86_64)
-        run: ./gradlew.bat :inference:native:externalNativeBuildDebug --no-daemon --stacktrace -Pandroid.abiFilters=x86_64
+        run: ./gradlew :inference:native:externalNativeBuildDebug --no-daemon --stacktrace -Pandroid.abiFilters=x86_64
 
       - name: Upload Native Libraries
         uses: actions/upload-artifact@v4
@@ -250,10 +250,10 @@ jobs:
           ndk-version: ${{ env.ANDROID_NDK_VERSION }}
 
       - name: Build Release APK
-        run: ./gradlew.bat assembleRelease --no-daemon --stacktrace
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Build AAB
-        run: ./gradlew.bat bundleRelease --no-daemon --stacktrace
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
