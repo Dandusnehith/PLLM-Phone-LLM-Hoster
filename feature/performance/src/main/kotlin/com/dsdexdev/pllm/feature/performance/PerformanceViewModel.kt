@@ -9,11 +9,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import kotlinx.serialization.encodeToString
 
-@HiltViewModel
-class PerformanceViewModel @Inject constructor(
+class PerformanceViewModel constructor(
     private val database: PLLMDatabase,
     private val inferenceEngine: InferenceEngine
 ) : ViewModel() {

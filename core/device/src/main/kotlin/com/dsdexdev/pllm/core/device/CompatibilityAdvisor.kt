@@ -1,10 +1,14 @@
 package com.dsdexdev.pllm.core.device
 
+import kotlin.math.min
+import kotlin.math.max
 import com.dsdexdev.pllm.core.common.DeviceInfo
 import com.dsdexdev.pllm.core.common.ModelCompatibility
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.QuantizationType
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -296,18 +300,3 @@ data class ModelRecommendation(
     val priority: Int
 )
 
-/**
- * Inference settings recommendation
- */
-data class InferenceRecommendation(
-    val deviceTier: PerformanceTier,
-    val recommendedThreadCount: Int,
-    val recommendedContextLength: Int,
-    val recommendedGpuLayers: Int,
-    val recommendedBatchSize: Int,
-    val useMlock: Boolean,
-    val useMmap: Boolean,
-    val maxConcurrentRequests: Int,
-    val memoryLimitMB: Int,
-    val warnings: List<String>
-)

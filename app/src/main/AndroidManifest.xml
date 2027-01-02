@@ -55,12 +55,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Server Foreground Service -->
-        <service
-            android:name=".server.runtime.PLLMServer"
-            android:exported="false"
-            android:foregroundServiceType="dataSync|connectedDevice"
-            android:stopWithTask="false" />
 
         <!-- Model Download Worker -->
         <service
@@ -69,9 +63,7 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Metadata -->
-        <meta-data
-            android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />
+        
 
         <!-- Samsung Flex Window Support -->
         <meta-data

@@ -202,7 +202,6 @@ val OverlineText = TextStyle(
     fontSize = 10.sp,
     lineHeight = 16.sp,
     letterSpacing = 1.5.sp,
-    textTransform = TextTransform.UPPERCASE
 )
 
 // Helper for text transform

@@ -7,6 +7,8 @@ import com.dsdexdev.pllm.core.common.InferenceBackend
 import com.dsdexdev.pllm.core.common.InferenceState
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import com.dsdexdev.pllm.inference.api.InferenceEngine
 import com.dsdexdev.pllm.inference.api.InferenceError
 import com.dsdexdev.pllm.inference.api.InferenceSettings
@@ -14,7 +16,7 @@ import com.dsdexdev.pllm.inference.api.MemoryUsage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MutableStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -77,7 +79,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     }
 
     private fun initialize() {
-        scope.launch {
+        run {
             val result = nativeInit()
             isInitialized = result == 0
             if (!isInitialized) {
@@ -99,7 +101,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
                 path = modelPath,
                 contextLength = settings.contextLength,
                 threadCount = settings.threadCount,
-                gpuLayers = settings.gpuLayers,
+                gpuLayers = 0,
                 useMlock = settings.useMlock,
                 useMmap = settings.useMmap,
                 batchSize = settings.batchSize,
@@ -121,12 +123,12 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
             loadedModelPath = modelPath,
             contextLength = settings.contextLength,
             threadCount = settings.threadCount,
-            gpuLayers = settings.gpuLayers,
+            gpuLayers = 0,
             backend = InferenceBackend.CPU,
             lastError = null
         )
 
-        warmUp()
+        warmUp().getOrThrow()
     }
 
     override suspend fun unloadModel(): Result<Unit> = Result.runCatching {
@@ -156,7 +158,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
 
         _state.value = _state.value.copy(isGenerating = true)
 
-        val result = withContext(Dispatchers.IO) {
+        val result = try { withContext(Dispatchers.IO) {
             nativeGenerate(
                 prompt = prompt,
                 maxTokens = config.maxTokens,
@@ -167,6 +169,8 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
                 seed = config.seed,
                 stopSequences = config.stopSequences.toTypedArray()
             )
+        } } finally {
+            _state.value = _state.value.copy(isGenerating = false)
         }
 
         val generationTime = System.currentTimeMillis() - startTime
@@ -199,17 +203,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
 
         _state.value = _state.value.copy(isGenerating = true)
 
-        val channel = kotlinx.coroutines.channels.Channel<String>(100)
-
-        scope.launch {
-            channel.consumeEach { token ->
-                fullText += token
-                tokenCount++
-                onToken(token)
-            }
-        }
-
-        val result = withContext(Dispatchers.IO) {
+        val result = try { withContext(Dispatchers.IO) {
             nativeGenerateStream(
                 prompt = prompt,
                 maxTokens = config.maxTokens,
@@ -220,11 +214,17 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
                 seed = config.seed,
                 stopSequences = config.stopSequences.toTypedArray(),
                 callback = object : StreamCallback {
-                    override fun onToken(token: String) { channel.trySend(token) }
-                    override fun onComplete(result: String) { channel.close() }
-                    override fun onError(error: String) { channel.close(IllegalStateException(error)) }
+                    override fun onToken(token: String) {
+                        fullText += token
+                        tokenCount++
+                        onToken(token)
+                    }
+                    override fun onComplete(result: String) { fullText = result }
+                    override fun onError(error: String) { throw InferenceError.GenerationFailed(error) }
                 }
             )
+        } } finally {
+            _state.value = _state.value.copy(isGenerating = false)
         }
 
         val generationTime = System.currentTimeMillis() - startTime
@@ -285,12 +285,12 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     override suspend fun getMemoryUsage(): Result<MemoryUsage> = Result.runCatching {
         val usage = withContext(Dispatchers.IO) { nativeGetMemoryUsage() }
         MemoryUsage(
-            modelSizeBytes = usage.getOrElse(0L) { 0L },
-            kvCacheSizeBytes = usage.getOrElse(1L) { 0L },
-            contextSizeBytes = usage.getOrElse(2L) { 0L },
-            totalAllocatedBytes = usage.getOrElse(3L) { 0L },
-            availableBytes = usage.getOrElse(4L) { 0L },
-            peakUsageBytes = usage.getOrElse(5L) { 0L }
+            modelSizeBytes = usage.getOrElse(0) { 0L },
+            kvCacheSizeBytes = usage.getOrElse(1) { 0L },
+            contextSizeBytes = usage.getOrElse(2) { 0L },
+            totalAllocatedBytes = usage.getOrElse(3) { 0L },
+            availableBytes = usage.getOrElse(4) { 0L },
+            peakUsageBytes = usage.getOrElse(5) { 0L }
         )
     }
 
@@ -304,20 +304,24 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     }
 
     override fun getSupportedBackends(): List<InferenceBackend> {
-        return listOf(InferenceBackend.CPU, InferenceBackend.VULKAN)
+        return listOf(InferenceBackend.CPU)
     }
 
     override suspend fun setBackend(backend: InferenceBackend): Result<Unit> = Result.runCatching {
         if (state.isModelLoaded) {
             throw InferenceError.InvalidConfiguration("Cannot change backend while model is loaded")
         }
-        // Backend is set during model load
+        if (backend != InferenceBackend.CPU) throw InferenceError.BackendNotSupported("Only CPU is built")
     }
 
     override fun shutdown() {
         generationJob.cancel()
-        unloadModel()
+        nativeCancelGeneration()
         nativeShutdown()
+        isInitialized = false
+        currentModel = null
+        currentSettings = null
+        _state.value = InferenceState()
     }
 
     private fun estimateTokens(text: String): Int {
@@ -331,6 +335,6 @@ class LlamaCppEngineFactory : com.dsdexdev.pllm.inference.api.InferenceEngineFac
     }
 
     override fun getSupportedBackends(): List<InferenceBackend> {
-        return listOf(InferenceBackend.CPU, InferenceBackend.VULKAN)
+        return listOf(InferenceBackend.CPU)
     }
 }

@@ -10,12 +10,12 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
-import androidx.lifecycle.LifecycleService
-import com.dsdexdev.pllm.core.common.ApiModels
 import com.dsdexdev.pllm.core.common.InferenceBackend
 import com.dsdexdev.pllm.core.common.InferenceState
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import com.dsdexdev.pllm.core.database.DatabaseRepository
 import com.dsdexdev.pllm.core.database.PLLMDatabase
 import com.dsdexdev.pllm.core.database.ServerConfigEntity
@@ -24,20 +24,24 @@ import com.dsdexdev.pllm.server.api.ApiRoutes
 import com.dsdexdev.pllm.server.api.ModelProvider
 import com.dsdexdev.pllm.server.api.ServerConfigProvider
 import io.ktor.server.application.Application
-import io.ktor.server.application.embeddedServer
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.application.install
+import io.ktor.server.auth.authenticate
+import com.dsdexdev.pllm.server.api.configureAuth
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.SupervisorJob
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.server.plugins.serialization.json
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.plugins.statuspages.StatusPages
-import io.ktor.server.plugins.statuspages.status
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MutableStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -64,7 +68,10 @@ data class ServerState(
     val successfulRequests: Long = 0,
     val failedRequests: Long = 0,
     val currentModel: String? = null,
-    val lastError: String? = null
+    val lastError: String? = null,
+    val apiKey: String = "",
+    val maxConcurrentRequests: Int = 2,
+    val requestTimeoutMs: Int = 120000
 )
 
 class PLLMServer(
@@ -72,14 +79,18 @@ class PLLMServer(
     private val inferenceEngine: InferenceEngine,
     private val database: PLLMDatabase,
     private val databaseRepository: DatabaseRepository
-) : LifecycleService(), ServerConfigProvider, ModelProvider {
+) : ServerConfigProvider, ModelProvider {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var config = ServerConfigEntity(apiKey = "")
+    private var uptimeJob: Job? = null
 
     private val _serverState = MutableStateFlow(ServerState())
     val serverState = _serverState.asStateFlow()
 
-    private var server: EmbeddedServer? = null
+    private var server: EmbeddedServer<*, *>? = null
     private var serverJob: Job? = null
-    private var startTime = 0L
+    override var startTime = 0L
+        private set
     private val activeRequests = ConcurrentHashMap<String, Long>()
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -87,45 +98,12 @@ class PLLMServer(
     private val NOTIFICATION_ID = 1001
     private val CHANNEL_ID = "pllm_server_channel"
 
-    override val startTime: Long
-        get() = startTime
-
-    override val port: Int
-        get() = getPort()
-
-    override val bindAddress: String
-        get() = getBindAddress()
-
-    override val apiKey: String
-        get() = getApiKey()
-
-    override val requireAuth: Boolean
-        get() = getRequireAuth()
-
-    override val maxConcurrentRequests: Int
-        get() = getMaxConcurrentRequests()
-
-    override val requestTimeoutMs: Int
-        get() = getRequestTimeoutMs()
-
-    override fun onCreate() {
-        super.onCreate()
-        createNotificationChannel()
-        acquireWakeLock()
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification("Starting..."))
-        return START_STICKY
-    }
-
-    override fun onDestroy() {
-        stopServer()
-        releaseWakeLock()
-        super.onDestroy()
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
+    override val port: Int get() = config.port
+    override val bindAddress: String get() = config.bindAddress
+    override val apiKey: String get() = config.apiKey
+    override val requireAuth: Boolean get() = config.requireAuth
+    override val maxConcurrentRequests: Int get() = config.maxConcurrentRequests
+    override val requestTimeoutMs: Int get() = config.requestTimeoutMs
 
     /**
      * Start the server
@@ -137,7 +115,7 @@ class PLLMServer(
 
         _serverState.value = _serverState.value.copy(lastError = null)
 
-        val config = database.serverConfigDao().getConfig() ?: ServerConfigEntity()
+        config = database.serverConfigDao().getConfig() ?: ServerConfigEntity(apiKey = generateApiKey()).also { database.serverConfigDao().insert(it) }
         val port = config.port
         val bindAddress = config.bindAddress
 
@@ -147,23 +125,26 @@ class PLLMServer(
                     json()
                 }
                 install(StatusPages) {
-                    status<Throwable> { call, cause ->
-                        call.respond(com.dsdexdev.pllm.core.common.ApiModels.ErrorResponse(
-                            com.dsdexdev.pllm.core.common.ApiModels.ApiError(
+                    exception<Throwable> { call, cause ->
+                        call.respond(com.dsdexdev.pllm.core.common.ErrorResponse(
+                            com.dsdexdev.pllm.core.common.ApiError(
                                 "Internal server error: ${cause.message}",
                                 "internal_error"
                             )
                         ))
                     }
                 }
+                configureAuth(this@PLLMServer)
                 routing {
-                    ApiRoutes(inferenceEngine, this@PLLMServer, this@PLLMServer).apiRoutes()
+                    val routes = ApiRoutes(inferenceEngine, this@PLLMServer, this@PLLMServer)
+                    if (config.requireAuth) authenticate("api-key") { with(routes) { apiRoutes() } }
+                    else with(routes) { apiRoutes() }
                 }
             }
 
-            serverJob = launch(Dispatchers.IO) {
-                server?.start(wait = true)
-            }
+            withContext(Dispatchers.IO) { server?.start(wait = false) }
+            createNotificationChannel()
+            acquireWakeLock()
 
             startTime = System.currentTimeMillis()
             val localUrl = "http://127.0.0.1:$port"
@@ -176,9 +157,11 @@ class PLLMServer(
                 localUrl = localUrl,
                 lanUrl = lanUrl,
                 uptimeMs = 0,
-                currentModel = inferenceEngine.state.currentModelId
+                currentModel = inferenceEngine.state.currentModelId, apiKey = config.apiKey,
+                maxConcurrentRequests = config.maxConcurrentRequests, requestTimeoutMs = config.requestTimeoutMs
             )
 
+            startUptimeUpdater()
             updateNotification("Running on $localUrl")
             logActivity("server_started", "Server started on port $port")
 
@@ -200,13 +183,15 @@ class PLLMServer(
 
         try {
             serverJob?.cancel()
-            server?.stop(0, 0, null)
+            withContext(Dispatchers.IO) { server?.stop(500, 2000) }
             server = null
             serverJob = null
 
             _serverState.value = ServerState()
 
-            stopForeground(true)
+            uptimeJob?.cancel()
+            releaseWakeLock()
+            context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
             logActivity("server_stopped", "Server stopped")
 
             Result.Success(Unit)
@@ -224,37 +209,12 @@ class PLLMServer(
     }
 
     // ModelProvider implementation
-    override fun getAvailableModels(): List<ModelInfo> {
+    override suspend fun getAvailableModels(): List<ModelInfo> {
         return database.modelDao().getDownloaded().map { it.toModelInfo() }
     }
 
-    override fun getModel(id: String): ModelInfo? {
+    override suspend fun getModel(id: String): ModelInfo? {
         return database.modelDao().getById(id)?.toModelInfo()
-    }
-
-    // Configuration getters
-    private fun getPort(): Int {
-        return database.serverConfigDao().getConfig()?.port ?: 8080
-    }
-
-    private fun getBindAddress(): String {
-        return database.serverConfigDao().getConfig()?.bindAddress ?: "0.0.0.0"
-    }
-
-    private fun getApiKey(): String {
-        return database.serverConfigDao().getConfig()?.apiKey ?: generateApiKey()
-    }
-
-    private fun getRequireAuth(): Boolean {
-        return database.serverConfigDao().getConfig()?.requireAuth ?: true
-    }
-
-    private fun getMaxConcurrentRequests(): Int {
-        return database.serverConfigDao().getConfig()?.maxConcurrentRequests ?: 2
-    }
-
-    private fun getRequestTimeoutMs(): Int {
-        return database.serverConfigDao().getConfig()?.requestTimeoutMs ?: 120000
     }
 
     private fun generateApiKey(): String {
@@ -284,7 +244,7 @@ class PLLMServer(
 
     // Wake lock for background operation
     private fun acquireWakeLock() {
-        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PLLM::ServerWakeLock")
         wakeLock?.acquire()
     }
@@ -305,13 +265,13 @@ class PLLMServer(
                 description = "Local AI inference server status"
                 setShowBadge(false)
             }
-            val manager = getSystemService(NotificationManager::class.java)
+            val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
         }
     }
 
     private fun buildNotification(text: String): Notification {
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("PLLM Server")
             .setContentText(text)
@@ -323,7 +283,7 @@ class PLLMServer(
     }
 
     private fun updateNotification(text: String) {
-        val manager = getSystemService(NotificationManager::class.java)
+        val manager = context.getSystemService(NotificationManager::class.java)
         manager.notify(NOTIFICATION_ID, buildNotification(text))
     }
 
@@ -349,7 +309,8 @@ class PLLMServer(
 
     // Update uptime periodically
     fun startUptimeUpdater() {
-        launch(Dispatchers.Main) {
+        if (uptimeJob?.isActive == true) return
+        uptimeJob = scope.launch {
             while (_serverState.value.isRunning) {
                 val state = _serverState.value
                 _serverState.value = state.copy(uptimeMs = System.currentTimeMillis() - startTime)
@@ -364,9 +325,9 @@ class PLLMServer(
             type = type,
             modelId = inferenceEngine.state.currentModelId,
             message = message,
-            severity = "info"
+            severity = "info", details = "{}"
         )
-        databaseRepository.logActivity(log)
+        scope.launch { databaseRepository.logActivity(log) }
     }
 
     // Update model info when model changes

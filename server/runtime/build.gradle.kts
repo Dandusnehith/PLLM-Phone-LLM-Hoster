@@ -1,18 +1,16 @@
 plugins {
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
-    alias(libs.plugins.kotlinSerialization)
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
     namespace = "com.dsdexdev.pllm.server.runtime"
-    compileSdk = providers.gradleProperty("android.compileSdk").get().toInt()
+    compileSdk = 34
 
     defaultConfig {
-        minSdk = providers.gradleProperty("android.minSdk").get().toInt()
-        targetSdk = providers.gradleProperty("android.targetSdk").get().toInt()
-        versionCode = providers.gradleProperty("android.versionCode").get().toInt()
-        versionName = providers.gradleProperty("android.versionName").get()
+        minSdk = 24
+        targetSdk = 34
     }
 
     compileOptions {
@@ -30,25 +28,29 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:database"))
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("io.ktor:ktor-server-status-pages:3.0.0")
+    implementation("io.ktor:ktor-server-auth:3.0.0")
     implementation(project(":core:common"))
     implementation(project(":core:network"))
     implementation(project(":core:security"))
     implementation(project(":core:monitoring"))
 
-    implementation(project(":server:api"))
+    api(project(":server:api"))
     implementation(project(":inference:api"))
 
-    implementation(libs.ktor.server.core)
-    implementation(libs.ktor.server.netty)
-    implementation(libs.ktor.server.content.negotiation)
-    implementation(libs.ktor.serialization.kotlinx)
-    implementation(libs.serialization.json)
-    implementation(libs.coroutines.core)
-    implementation(libs.coroutines.android)
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.logging)
+    implementation("io.ktor:ktor-server-core:3.0.0")
+    implementation("io.ktor:ktor-server-netty:3.0.0")
+    implementation("io.ktor:ktor-server-content-negotiation:3.0.0")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
-    testImplementation(libs.junit)
-    testImplementation(libs.truth)
-    testImplementation(libs.mockk)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.google.truth:truth:1.1.3")
+    testImplementation("io.mockk:mockk:1.13.14")
 }

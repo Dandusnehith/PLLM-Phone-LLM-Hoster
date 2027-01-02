@@ -5,34 +5,24 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        val agp = libs.plugins.androidApplication.get()
-        val kotlin = libs.plugins.kotlinAndroid.get()
-        val compose = libs.plugins.kotlinCompose.get()
-        val serialization = libs.plugins.kotlinSerialization.get()
-        val hilt = libs.plugins.hilt.get()
-        classpath(agp)
-        classpath(kotlin)
-        classpath(compose)
-        classpath(serialization)
-        classpath(hilt)
+        classpath("com.android.tools.build:gradle:8.5.0")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.0")
+        classpath("org.jetbrains.kotlin:kotlin-compose-compiler-plugin:2.0.0")
+        classpath("org.jetbrains.kotlin:kotlin-serialization:2.0.0")
     }
 }
 
 plugins {
-    alias(libs.plugins.androidApplication) apply false
-    alias(libs.plugins.androidLibrary) apply false
-    alias(libs.plugins.kotlinAndroid) apply false
-    alias(libs.plugins.kotlinCompose) apply false
-    alias(libs.plugins.kotlinSerialization) apply false
-    alias(libs.plugins.hilt) apply false
+    id("com.android.application") version "8.5.0" apply false
+    id("com.android.library") version "8.5.0" apply false
+    id("org.jetbrains.kotlin.android") version "2.0.0" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.0" apply false
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.0.0" apply false
 }
 
 allprojects {
-    repositories {
-        google()
-        mavenCentral()
-        maven { url = uri("https://maven.pkg.jetbrains.space/public/p/compose/dev") }
-    }
+    // Give same-named nested modules distinct dependency capabilities.
+    group = "com.dsdexdev.pllm" + path.substringBeforeLast(':').replace(':', '.')
 }
 
 tasks.register("clean", Delete::class) {

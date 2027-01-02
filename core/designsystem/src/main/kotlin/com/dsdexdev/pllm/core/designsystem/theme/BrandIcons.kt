@@ -1,5 +1,6 @@
 package com.dsdexdev.pllm.core.designsystem.theme
 
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -92,14 +93,14 @@ val File = Icons.Filled.InsertDriveFile
 val Cloud = Icons.Filled.CloudDownload
 val Device = Icons.Filled.PhoneAndroid
 val Screen = Icons.Filled.ScreenLockPortrait
-val Hinge = Icons.Filled.FoldableDevice
+val Hinge = Icons.Filled.Smartphone
 val FlexMode = Icons.Filled.Tablet
 
 // UI Icons
 val ChevronLeft = Icons.Filled.ChevronLeft
 val ChevronRight = Icons.Filled.ChevronRight
-val ChevronUp = Icons.Filled.ChevronUp
-val ChevronDown = Icons.Filled.ChevronDown
+val ChevronUp = Icons.Filled.KeyboardArrowUp
+val ChevronDown = Icons.Filled.KeyboardArrowDown
 val MoreVert = Icons.Filled.MoreVert
 val MoreHoriz = Icons.Filled.MoreHoriz
 val ExpandMore = Icons.Filled.ExpandMore

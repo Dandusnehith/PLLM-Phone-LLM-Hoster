@@ -10,7 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.isNightColorScheme
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
 
@@ -45,7 +47,6 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = TextSecondary,
     outline = SurfaceBorder,
     outlineVariant = SurfaceBorderFocus,
-    shadow = ShadowColor,
     scrim = ShadowColor,
     inverseSurface = LightSurfaceWhite,
     inverseOnSurface = LightTextPrimary,
@@ -78,7 +79,6 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = LightTextSecondary,
     outline = LightSurfaceGray300,
     outlineVariant = LightSurfaceGray200,
-    shadow = ShadowColor,
     scrim = ShadowColor,
     inverseSurface = SurfaceCharcoal,
     inverseOnSurface = TextPrimary,
@@ -101,7 +101,7 @@ fun PLLMTheme(
         colorScheme = colorScheme,
         typography = typography,
         shapes = shapes,
-        content = content
+        content = { content() }
     )
 }
 
@@ -209,13 +209,13 @@ fun PLLMCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .let { if (onClick != null) it.combinedClickable(onClick = onClick) else it },
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it },
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = if (elevated) colors.surfaceElevated else colors.surfaceCard,
             contentColor = colors.textPrimary
         ),
         shape = shape,
-        border = androidx.compose.ui.graphics.drawscope.Stroke(
+        border = androidx.compose.foundation.BorderStroke(
             width = 1.dp,
             color = colors.surfaceBorder
         ),
@@ -224,7 +224,7 @@ fun PLLMCard(
         ) else androidx.compose.material3.CardDefaults.cardElevation(
             defaultElevation = 0.dp
         ),
-        content = content
+        content = { content() }
     )
 }
 
@@ -250,7 +250,7 @@ fun PLLMButton(
     }
 
     val border = when (variant) {
-        ButtonVariant.OUTLINE -> androidx.compose.ui.graphics.drawscope.Stroke(1.dp, colors.primary)
+        ButtonVariant.OUTLINE -> androidx.compose.foundation.BorderStroke(1.dp, colors.primary)
         else -> null
     }
 
@@ -266,7 +266,7 @@ fun PLLMButton(
         ),
         shape = MaterialTheme.shapes.small,
         border = border,
-        content = content
+        content = { content() }
     )
 }
 
@@ -287,8 +287,8 @@ fun PLLMTextField(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
-    keyboardOptions: androidx.compose.ui.text.input.KeyboardOptions = androidx.compose.ui.text.input.KeyboardOptions.Default,
-    keyboardActions: androidx.compose.ui.text.input.KeyboardActions = androidx.compose.ui.text.input.KeyboardActions.Default,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
     singleLine: Boolean = true,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None
 ) {
@@ -307,16 +307,10 @@ fun PLLMTextField(
         keyboardActions = keyboardActions,
         singleLine = singleLine,
         visualTransformation = visualTransformation,
-        colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
-            containerColor = colors.surfaceCard,
+        colors = androidx.compose.material3.TextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceElevated,
             unfocusedContainerColor = colors.surfaceCard,
             disabledContainerColor = colors.surfaceBorder,
-            labelColor = colors.textSecondary,
-            placeholderColor = colors.textTertiary,
-            textColor = colors.textPrimary,
-            leadingIconColor = colors.textSecondary,
-            trailingIconColor = colors.textSecondary,
             focusedLabelColor = colors.primary,
             cursorColor = colors.primary,
             focusedIndicatorColor = colors.primary,

@@ -1,5 +1,6 @@
 package com.dsdexdev.pllm.core.designsystem.components
 
+import com.dsdexdev.pllm.core.common.QuantizationType.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.drawscope.Canvas
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import com.dsdexdev.pllm.core.common.ModelArchitecture.*
+import com.dsdexdev.pllm.core.designsystem.theme.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -38,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -95,15 +103,15 @@ fun StatusIndicator(
         if (showLabel) {
             Text(
                 text = label ?: status.displayName,
-                style = androidx.compose.material3.Typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = color,
-                modifier = Modifier.padding(start = 8.dp).align(Alignment.CenterVertically)
+                modifier = Modifier.padding(start = 8.dp).align(Alignment.Center)
             )
         }
     }
 }
 
-enum class StatusType {
+enum class StatusType(val displayName: String) {
     ACTIVE("Active"),
     CONNECTING("Connecting"),
     IDLE("Idle"),
@@ -111,7 +119,6 @@ enum class StatusType {
     WARNING("Warning"),
     OFFLINE("Offline");
 
-    val displayName: String
 }
 
 // Animated Pulse Effect
@@ -247,9 +254,9 @@ enum class TrendDirection {
 
     val icon: androidx.compose.ui.graphics.vector.ImageVector
         get() = when (this) {
-            UP -> BrandIcons.TrendingUp
-            DOWN -> BrandIcons.TrendingDown
-            NEUTRAL -> BrandIcons.Minus
+            UP -> Icons.Default.TrendingUp
+            DOWN -> Icons.Default.TrendingDown
+            NEUTRAL -> Icons.Default.Remove
         }
 
     fun color(colors: com.dsdexdev.pllm.core.designsystem.theme.PLLMColors): Color = when (this) {
@@ -298,7 +305,7 @@ fun ServerStatusCard(
                     variant = if (isRunning) ButtonVariant.DESTRUCTIVE else ButtonVariant.PRIMARY
                 ) {
                     Text(
-                        text = if (isRunning) "Stop Server" : "Start Server",
+                        text = if (isRunning) "Stop Server" else "Start Server",
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -337,7 +344,7 @@ fun ServerStatusCard(
 }
 
 @Composable
-private fun MetricItem(
+private fun androidx.compose.foundation.layout.RowScope.MetricItem(
     label: String,
     value: String,
     colors: com.dsdexdev.pllm.core.designsystem.theme.PLLMColors,
@@ -360,7 +367,7 @@ private fun MetricItem(
                 color = colors.textPrimary
             ),
             maxLines = 1,
-            overflow = if (truncate) androidx.compose.ui.text.TextOverflow.Ellipsis else androidx.compose.ui.text.TextOverflow.Clip
+            overflow = if (truncate) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip
         )
     }
 }
@@ -423,7 +430,7 @@ fun ProgressRing(
                 startAngle = -90f,
                 sweepAngle = 360f * progress,
                 useCenter = false,
-                style = Stroke(strokeWidth.dp.toPx(), cap = Stroke.Cap.Round),
+                style = Stroke(strokeWidth.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
                 size = Size(size.dp.toPx(), size.dp.toPx())
             )
         }
@@ -453,7 +460,7 @@ fun LogEntry(
     ) {
         Text(
             text = timeString,
-            style = MaterialTheme.typography.logText,
+            style = MaterialTheme.typography.bodySmall,
             color = colors.textTertiary,
             modifier = Modifier.width(72.dp)
         )
@@ -466,7 +473,7 @@ fun LogEntry(
         )
         Text(
             text = message,
-            style = MaterialTheme.typography.logText,
+            style = MaterialTheme.typography.bodySmall,
             color = colors.textSecondary,
             modifier = Modifier.weight(1f)
         )
@@ -539,7 +546,7 @@ fun ModelCard(
                                 style = MaterialTheme.typography.titleMedium,
                                 color = colors.textPrimary,
                                 maxLines = 1,
-                                overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "${model.architecture.displayName} • ${model.quantization.displayName} • ${model.displaySize}",
@@ -591,10 +598,8 @@ fun ModelCard(
                 LinearProgressIndicator(
                     progress = model.downloadProgress,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.LinearProgressIndicatorDefaults.linearProgressIndicatorColors(
-                        color = colors.primary,
-                        trackColor = colors.surfaceBorder
-                    )
+                    color = colors.primary,
+                    trackColor = colors.surfaceBorder
                 )
             }
         }
@@ -650,16 +655,16 @@ fun BrandIcons() {
 
 private val com.dsdexdev.pllm.core.common.ModelArchitecture.icon: androidx.compose.ui.graphics.vector.ImageVector
     get() = when (this) {
-        LLAMA, LLAMA2, LLAMA3 -> androidx.compose.material.icons.filled.Psychology
-        MISTRAL, MIXTRAL -> androidx.compose.material.icons.filled.AutoAwesome
-        GEMMA -> androidx.compose.material.icons.filled.Diamond
-        PHI -> androidx.compose.material.icons.filled.Science
-        QWEN -> androidx.compose.material.icons.filled.Translate
-        DEEPSEEK -> androidx.compose.material.icons.filled.Search
-        else -> androidx.compose.material.icons.filled.SmartToy
+        LLAMA, LLAMA2, LLAMA3 -> Icons.Default.Psychology
+        MISTRAL, MIXTRAL -> Icons.Default.AutoAwesome
+        GEMMA -> Icons.Default.Diamond
+        PHI -> Icons.Default.Science
+        QWEN -> Icons.Default.Translate
+        DEEPSEEK -> Icons.Default.Search
+        else -> Icons.Default.SmartToy
     }
 
-private val com.dsdexdev.pllm.core.common.ModelArchitecture.color(colors: com.dsdexdev.pllm.core.designsystem.theme.PLLMColors): Color = when (this) {
+private fun com.dsdexdev.pllm.core.common.ModelArchitecture.color(colors: com.dsdexdev.pllm.core.designsystem.theme.PLLMColors): Color = when (this) {
     LLAMA, LLAMA2, LLAMA3 -> colors.purple500
     MISTRAL, MIXTRAL -> colors.info
     GEMMA -> colors.warning

@@ -1,5 +1,11 @@
 package com.dsdexdev.pllm
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import com.dsdexdev.pllm.core.designsystem.theme.*
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,10 +38,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.dsdexdev.pllm.core.designsystem.theme.BrandIcons
 import com.dsdexdev.pllm.core.designsystem.theme.PLLMTheme
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.Typography
 import com.dsdexdev.pllm.feature.dashboard.DashboardScreen
 import com.dsdexdev.pllm.feature.models.ModelsScreen
 import com.dsdexdev.pllm.feature.studio.StudioScreen
@@ -44,30 +48,18 @@ import com.dsdexdev.pllm.feature.connections.ConnectionsScreen
 import com.dsdexdev.pllm.feature.performance.PerformanceScreen
 import com.dsdexdev.pllm.feature.automations.AutomationsScreen
 import com.dsdexdev.pllm.feature.settings.SettingsScreen
-import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 
 /**
  * Main Activity - PLLM Application Entry Point
  */
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: MainViewModel by viewModels()
+    private val dependencies get() = application as PLLMApplication
 
     private lateinit var navController: NavController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val backDispatcher = this as androidx.activity.OnBackPressedDispatcherOwner
-        val backDispatcherOwner = backDispatcher.onBackPressedDispatcher
-        backDispatcherOwner.setOnBackPressedCallback(true) { // enabled
-            if (!navController.navigateUp()) {
-                onBackPressed()
-            }
-        }
 
         setContent {
             PLLMTheme {
@@ -80,7 +72,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) { padding ->
-                    MainScreen(controller, viewModel)
+                    MainScreen(controller, dependencies, Modifier.padding(padding))
                 }
             }
         }
@@ -89,10 +81,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(
-    navController: NavController,
-    viewModel: MainViewModel
+    navController: androidx.navigation.NavHostController,
+    viewModel: PLLMApplication,
+    modifier: Modifier = Modifier,
+    startDestination: String = "dashboard"
 ) {
-    NavHost(navController, startDestination = "dashboard") {
+    NavHost(navController, startDestination = startDestination, modifier = modifier) {
         composable("dashboard") {
             DashboardScreen(
                 viewModel = viewModel,
@@ -125,7 +119,9 @@ fun MainScreen(
         }
         composable("performance") {
             PerformanceScreen(
-                viewModel = viewModel,
+                viewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T = modelClass.cast(com.dsdexdev.pllm.feature.performance.PerformanceViewModel(viewModel.database, viewModel.inferenceEngine))!!
+                }),
                 onNavigate = { route -> navController.navigate(route) }
             )
         }
@@ -149,26 +145,22 @@ fun PLLMBottomNavigation(navController: NavController) {
     val colors = pllmColors()
 
     val items = listOf(
-        BottomNavItem("dashboard", "Dashboard", BrandIcons.Dashboard),
-        BottomNavItem("models", "Models", BrandIcons.Models),
-        BottomNavItem("studio", "Studio", BrandIcons.Studio),
-        BottomNavItem("server", "Server", BrandIcons.Server)
+        BottomNavItem("dashboard", "Dashboard", Icons.Default.Dashboard),
+        BottomNavItem("models", "Models", Icons.Default.Psychology),
+        BottomNavItem("studio", "Studio", Icons.Default.Chat),
+        BottomNavItem("server", "Server", Icons.Default.Dns)
     )
 
     NavigationBar(
         modifier = Modifier.fillMaxWidth(),
-        elevation = 8.dp,
-        colors = androidx.compose.material3.NavigationBarDefaults.colors(
-            containerColor = colors.surface,
-            selectedContentColor = colors.onPrimary,
-            unselectedContentColor = colors.onSurface
-        )
+        tonalElevation = 8.dp,
+        containerColor = colors.surface
     ) {
         items.forEach { item ->
             NavigationBarItem(
                 selected = navController.currentDestination?.route?.startsWith(item.route) == true,
                 onClick = {
-                    if (!navController.currentDestination?.route?.startsWith(item.route) == true) {
+                    if (navController.currentDestination?.route?.startsWith(item.route) != true) {
                         navController.navigate(item.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true
@@ -186,7 +178,7 @@ fun PLLMBottomNavigation(navController: NavController) {
                             colors.onPrimary else colors.onSurface
                     )
                 },
-                label = { Text(item.label, style = Typography.LabelSmall) }
+                label = { Text(item.label, style = LabelSmall) }
             )
         }
     }
@@ -198,23 +190,3 @@ data class BottomNavItem(
     val icon: ImageVector
 )
 
-/**
- * Main ViewModel - Shared state across screens
- */
-@HiltViewModel
-class MainViewModel @Inject constructor(
-    private val application: PLLMApplication
-) : ViewModel() {
-
-    val inferenceEngine = application.inferenceEngine
-    val server = application.server
-    val databaseRepository = application.databaseRepository
-    val deviceDetector = application.deviceDetector
-
-    // Navigation state
-    var selectedModelId: String? = null
-    var selectedConversationId: String? = null
-
-    fun getDeviceInfo() = application.getDeviceInfo()
-    fun getPerformanceTier() = application.getPerformanceTier()
-}

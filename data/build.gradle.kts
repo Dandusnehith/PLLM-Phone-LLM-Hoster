@@ -1,18 +1,16 @@
 plugins {
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
-    alias(libs.plugins.kotlinSerialization)
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
     namespace = "com.dsdexdev.pllm.data"
-    compileSdk = providers.gradleProperty("android.compileSdk").get().toInt()
+    compileSdk = 34
 
     defaultConfig {
-        minSdk = providers.gradleProperty("android.minSdk").get().toInt()
-        targetSdk = providers.gradleProperty("android.targetSdk").get().toInt()
-        versionCode = providers.gradleProperty("android.versionCode").get().toInt()
-        versionName = providers.gradleProperty("android.versionName").get()
+        minSdk = 24
+        targetSdk = 34
     }
 
     compileOptions {
@@ -30,13 +28,15 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:common"))
-    implementation(project(":core:database"))
-    implementation(project(":core:device"))
-    implementation(project(":core:security"))
-    implementation(project(":core:monitoring"))
+    api(project(":server:runtime"))
+    api(project(":inference:api"))
+    api(project(":core:common"))
+    api(project(":core:database"))
+    api(project(":core:device"))
+    api(project(":core:security"))
+    api(project(":core:monitoring"))
 
-    testImplementation(libs.junit)
-    testImplementation(libs.truth)
-    testImplementation(libs.mockk)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.google.truth:truth:1.1.3")
+    testImplementation("io.mockk:mockk:1.13.14")
 }

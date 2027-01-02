@@ -1,18 +1,17 @@
 plugins {
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
-    alias(libs.plugins.kotlinSerialization)
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.serialization")
+    id("kotlin-kapt")
 }
 
 android {
     namespace = "com.dsdexdev.pllm.core.database"
-    compileSdk = providers.gradleProperty("android.compileSdk").get().toInt()
+    compileSdk = 34
 
     defaultConfig {
-        minSdk = providers.gradleProperty("android.minSdk").get().toInt()
-        targetSdk = providers.gradleProperty("android.targetSdk").get().toInt()
-        versionCode = providers.gradleProperty("android.versionCode").get().toInt()
-        versionName = providers.gradleProperty("android.versionName").get()
+        minSdk = 24
+        targetSdk = 34
     }
 
     compileOptions {
@@ -31,19 +30,19 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
+    api("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
 
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    kapt(libs.room.compiler)
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.datastore:datastore-core:1.1.1")
 
-    implementation(libs.datastore.preferences)
-    implementation(libs.datastore.core)
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
-    implementation(libs.coroutines.core)
-    implementation(libs.coroutines.android)
-    implementation(libs.serialization.json)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.truth)
-    testImplementation(libs.mockk)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.google.truth:truth:1.1.3")
+    testImplementation("io.mockk:mockk:1.13.14")
 }

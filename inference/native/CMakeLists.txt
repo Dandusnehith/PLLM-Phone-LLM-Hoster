@@ -1,78 +1,27 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(pllm_inference LANGUAGES C CXX)
-
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-set(CMAKE_BUILD_TYPE Release)
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG -ffast-math")
-
-if(ANDROID)
-    set(CMAKE_ANDROID_STL c++_shared)
-    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(LLAMA_CPP_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../third_party/llama.cpp")
+if(NOT EXISTS "${LLAMA_CPP_SOURCE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "llama.cpp not found. Initialize the pinned submodule.")
 endif()
-
-set(LLAMA_CPP_SOURCE_DIR ${CMAKE_SOURCE_DIR}/../../third_party/llama.cpp)
-
-if(NOT EXISTS ${LLAMA_CPP_SOURCE_DIR}/CMakeLists.txt)
-    message(WARNING "llama.cpp not found at ${LLAMA_CPP_SOURCE_DIR}")
-    message(WARNING "Please clone llama.cpp as a git submodule:")
-    message(WARNING "  git submodule add https://github.com/ggml-org/llama.cpp third_party/llama.cpp")
-    message(WARNING "  git submodule update --init --recursive")
-endif()
-
-if(EXISTS ${LLAMA_CPP_SOURCE_DIR}/CMakeLists.txt)
-    add_subdirectory(${LLAMA_CPP_SOURCE_DIR} llama_build)
-    set(LLAMA_LIBRARIES llama ggml ggml-base ggml-cpu ggml-metal ggml-cuda ggml-vulkan ggml-opencl ggml-blas ggml-mpi)
-else()
-    message(FATAL_ERROR "llama.cpp not found. Please initialize submodules.")
-endif()
-
-add_library(pllm_inference SHARED
-    src/main/cpp/llama_bridge.cpp
-    src/main/cpp/inference_engine.cpp
-    src/main/cpp/tokenizer.cpp
-    src/main/cpp/memory_manager.cpp
-    src/main/cpp/jni_utils.cpp
-)
-
-target_include_directories(pllm_inference PRIVATE
-    ${CMAKE_SOURCE_DIR}/src/main/cpp
-    ${LLAMA_CPP_SOURCE_DIR}
-    ${LLAMA_CPP_SOURCE_DIR}/include
-    ${LLAMA_CPP_SOURCE_DIR}/ggml/include
-    ${LLAMA_CPP_SOURCE_DIR}/ggml/src
-)
-
-target_link_libraries(pllm_inference PRIVATE
-    ${LLAMA_LIBRARIES}
-    android
-    log
-    dl
-    m
-)
-
-target_compile_options(pllm_inference PRIVATE
-    -Wall
-    -Wextra
-    -Wno-unused-parameter
-    -Wno-sign-compare
-    -DGGML_USE_LLAMAFILE
-)
-
-if(ANDROID)
-    target_compile_options(pllm_inference PRIVATE
-        -DANDROID
-        -D__ANDROID__
-    )
-    if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
-        target_compile_options(pllm_inference PRIVATE -DGGML_USE_NEON -DGGML_USE_NEON_DOT)
-    elseif(CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
-        target_compile_options(pllm_inference PRIVATE -DGGML_USE_NEON)
-    endif()
-endif()
-
-install(TARGETS pllm_inference
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-)
+# Library-only, portable CPU builds. Do not inherit host-specific instructions.
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+foreach(feature AVX AVX2 AVX_VNNI AVX512 AVX512_VBMI AVX512_VNNI AVX512_BF16 FMA F16C CUDA METAL VULKAN OPENCL BLAS RPC SYCL KOMPUTE)
+    set(GGML_${feature} OFF CACHE BOOL "" FORCE)
+endforeach()
+add_subdirectory("${LLAMA_CPP_SOURCE_DIR}" llama_build)
+add_library(pllm_inference SHARED src/main/cpp/llama_bridge.cpp)
+# llama exports public includes and transitive ggml dependencies; optional
+# backends must not be linked by name when their targets do not exist.
+target_link_libraries(pllm_inference PRIVATE llama android log)
+target_compile_options(pllm_inference PRIVATE -Wall -Wextra -Wno-unused-parameter)

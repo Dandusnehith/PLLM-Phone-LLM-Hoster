@@ -1,15 +1,19 @@
 package com.dsdexdev.pllm.modelmanager
 
+import kotlin.math.min
 import android.content.Context
 import com.dsdexdev.pllm.core.common.DownloadStatus
 import com.dsdexdev.pllm.core.common.ModelCompatibility
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import com.dsdexdev.pllm.core.database.DatabaseRepository
 import com.dsdexdev.pllm.core.database.ModelEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
@@ -58,9 +62,9 @@ class ModelManager(
      */
     suspend fun downloadModel(model: ModelInfo): Result<ModelInfo> = withContext(Dispatchers.IO) {
         Result.runCatching {
-            val entity = databaseRepository.getModel(model.id) ?: ModelEntity.fromModelInfo(model)
-            entity.downloadStatus = DownloadStatus.DOWNLOADING
-            entity.downloadProgress = 0f
+            var entity = databaseRepository.getModel(model.id) ?: ModelEntity.fromModelInfo(model)
+            entity = entity.copy(downloadStatus = DownloadStatus.DOWNLOADING)
+            entity = entity.copy(downloadProgress = 0f)
             databaseRepository.updateModel(entity)
 
             val downloadUrl = model.repoUrl + "/resolve/main/" + model.fileName
@@ -69,7 +73,7 @@ class ModelManager(
             val destinationFile = File(destinationDir, model.fileName)
 
             val downloadTask = DownloadTask(model.id, downloadUrl, destinationFile) { progress ->
-                entity.downloadProgress = progress
+                entity = entity.copy(downloadProgress = progress)
                 databaseRepository.updateModel(entity)
             }
 
@@ -86,15 +90,15 @@ class ModelManager(
                     }
                 }
 
-                entity.isDownloaded = true
-                entity.localPath = destinationFile.absolutePath
-                entity.downloadStatus = DownloadStatus.COMPLETED
-                entity.downloadProgress = 1f
+                entity = entity.copy(isDownloaded = true)
+                entity = entity.copy(localPath = destinationFile.absolutePath)
+                entity = entity.copy(downloadStatus = DownloadStatus.COMPLETED)
+                entity = entity.copy(downloadProgress = 1f)
                 databaseRepository.updateModel(entity)
 
                 model.copy(isDownloaded = true, localPath = destinationFile.absolutePath, downloadStatus = DownloadStatus.COMPLETED)
             } catch (e: Exception) {
-                entity.downloadStatus = DownloadStatus.FAILED
+                entity = entity.copy(downloadStatus = DownloadStatus.FAILED)
                 databaseRepository.updateModel(entity)
                 throw e
             } finally {
@@ -109,6 +113,7 @@ class ModelManager(
     suspend fun pauseDownload(modelId: String): Result<Unit> = withContext(Dispatchers.IO) {
         Result.runCatching {
             activeDownloads[modelId]?.pause()
+            Unit
         }
     }
 
@@ -118,6 +123,7 @@ class ModelManager(
     suspend fun resumeDownload(modelId: String): Result<Unit> = withContext(Dispatchers.IO) {
         Result.runCatching {
             activeDownloads[modelId]?.resume()
+            Unit
         }
     }
 
@@ -129,11 +135,13 @@ class ModelManager(
             val task = activeDownloads.remove(modelId)
             task?.cancel()
 
-            databaseRepository.getModel(modelId)?.let { entity ->
-                entity.downloadStatus = DownloadStatus.NOT_STARTED
-                entity.downloadProgress = 0f
+            databaseRepository.getModel(modelId)?.let { original ->
+                var entity = original
+                entity = entity.copy(downloadStatus = DownloadStatus.NOT_STARTED)
+                entity = entity.copy(downloadProgress = 0f)
                 databaseRepository.updateModel(entity)
             }
+            Unit
         }
     }
 
@@ -182,6 +190,7 @@ class ModelManager(
             val entity = databaseRepository.getModel(modelId)
             entity?.localPath?.let { File(it).delete() }
             databaseRepository.deleteModel(modelId)
+            Unit
         }
     }
 
@@ -202,14 +211,14 @@ class ModelManager(
     /**
      * Get download progress for a model
      */
-    fun getDownloadProgress(modelId: String): Float {
+    suspend fun getDownloadProgress(modelId: String): Float {
         return databaseRepository.getModel(modelId)?.downloadProgress ?: 0f
     }
 
     /**
      * Get download status
      */
-    fun getDownloadStatus(modelId: String): DownloadStatus {
+    suspend fun getDownloadStatus(modelId: String): DownloadStatus {
         return databaseRepository.getModel(modelId)?.downloadStatus ?: DownloadStatus.NOT_STARTED
     }
 
@@ -247,7 +256,7 @@ class ModelManager(
 
             results.add(ModelInfo(
                 id = "$arch-${quant.name.toLowerCase()}-$i",
-                name = "${arch.displayName}-${quant.displayName}",
+                name = "${arch.name}-${quant.name}",
                 author = "Author",
                 description = "Mock model for testing",
                 architecture = arch,
@@ -259,7 +268,7 @@ class ModelManager(
                 license = "MIT",
                 tags = listOf("chat", "coding"),
                 repoUrl = "https://huggingface.co/mock/$arch",
-                fileName = "${arch.displayName}-${quant.displayName}.gguf",
+                fileName = "${arch.name}-${quant.name}.gguf",
                 compatibility = com.dsdexdev.pllm.core.common.ModelCompatibility.COMPATIBLE
             ))
         }
@@ -307,15 +316,15 @@ class DownloadTask(
     private val modelId: String,
     private val url: String,
     private val destination: File,
-    private val progressCallback: (Float) -> Unit
+    private val progressCallback: suspend (Float) -> Unit
 ) {
     private var cancelled = false
     private var paused = false
     private var connection: java.net.HttpURLConnection? = null
 
-    fun execute() {
+    suspend fun execute() {
         val url = URL(url)
-        connection = url.openConnection() as java.net.HttpURLConnection
+        val connection = (url.openConnection() as java.net.HttpURLConnection).also { this.connection = it }
         connection.requestMethod = "GET"
         connection.connectTimeout = 30000
         connection.readTimeout = 30000

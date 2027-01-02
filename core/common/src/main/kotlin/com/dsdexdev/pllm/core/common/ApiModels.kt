@@ -1,6 +1,7 @@
 package com.dsdexdev.pllm.core.common
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * OpenAI-compatible API models.
@@ -20,7 +21,7 @@ data class ChatCompletionRequest(
     val seed: Long? = null,
     val response_format: ResponseFormat? = null,
     val tools: List<Tool>? = null,
-    val tool_choice: Any? = null
+    val tool_choice: JsonElement? = null
 )
 
 @Serializable
@@ -60,13 +61,13 @@ data class Tool(
 data class FunctionDefinition(
     val name: String,
     val description: String,
-    val parameters: Map<String, Any>
+    val parameters: Map<String, JsonElement>
 )
 
 @Serializable
 data class ChatCompletionResponse(
     val id: String = "chatcmpl-${java.util.UUID.randomUUID()}",
-    val object: String = "chat.completion",
+    val `object`: String = "chat.completion",
     val created: Long = System.currentTimeMillis() / 1000,
     val model: String,
     val choices: List<ChatChoice>,
@@ -103,7 +104,7 @@ data class Usage(
 @Serializable
 data class ChatCompletionChunk(
     val id: String = "chatcmpl-${java.util.UUID.randomUUID()}",
-    val object: String = "chat.completion.chunk",
+    val `object`: String = "chat.completion.chunk",
     val created: Long = System.currentTimeMillis() / 1000,
     val model: String,
     val choices: List<ChatChunkChoice>
@@ -139,7 +140,7 @@ data class CompletionRequest(
 @Serializable
 data class CompletionResponse(
     val id: String = "cmpl-${java.util.UUID.randomUUID()}",
-    val object: String = "text_completion",
+    val `object`: String = "text_completion",
     val created: Long = System.currentTimeMillis() / 1000,
     val model: String,
     val choices: List<CompletionChoice>,
@@ -163,7 +164,7 @@ data class EmbeddingRequest(
 
 @Serializable
 data class EmbeddingResponse(
-    val object: String = "list",
+    val `object`: String = "list",
     val data: List<EmbeddingData>,
     val model: String,
     val usage: Usage
@@ -171,21 +172,21 @@ data class EmbeddingResponse(
 
 @Serializable
 data class EmbeddingData(
-    val object: String = "embedding",
+    val `object`: String = "embedding",
     val embedding: List<Float>,
     val index: Int
 )
 
 @Serializable
 data class ModelListResponse(
-    val object: String = "list",
+    val `object`: String = "list",
     val data: List<ModelData>
 )
 
 @Serializable
 data class ModelData(
     val id: String,
-    val object: String = "model",
+    val `object`: String = "model",
     val created: Long = System.currentTimeMillis() / 1000,
     val owned_by: String = "pllm"
 )

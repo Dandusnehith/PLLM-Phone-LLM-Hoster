@@ -1,5 +1,11 @@
 package com.dsdexdev.pllm.feature.settings
 
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.Typography
+import com.dsdexdev.pllm.core.designsystem.theme.*
+import com.dsdexdev.pllm.core.database.DatabaseRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 
 /**
  * Settings Screen - Application Configuration
@@ -34,14 +48,45 @@ import com.dsdexdev.pllm.core.designsystem.theme.Typography
 
 @Composable
 fun SettingsScreen(
-    viewModel: com.dsdexdev.pllm.MainViewModel,
+    viewModel: com.dsdexdev.pllm.data.AppDependencies,
     onNavigate: (String) -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val colors = pllmColors()
+    val scope = rememberCoroutineScope()
 
-    val settings = remember {
-        mutableStateOf(SettingsState())
+    // Load preferences from database
+    val preferences by remember {
+        mutableStateOf(SettingsPreferences())
+    }
+
+    // Initialize preferences from database
+    val initialized = remember { mutableStateOf(false) }
+    if (!initialized.value) {
+        initialized.value = true
+        scope.launch(Dispatchers.IO) {
+            val repo = viewModel.databaseRepository
+            preferences.autoStartServer = repo.getPreference("autoStartServer")?.toBoolean() ?: false
+            preferences.keepScreenOn = repo.getPreference("keepScreenOn")?.toBoolean() ?: true
+            preferences.hapticFeedback = repo.getPreference("hapticFeedback")?.toBoolean() ?: true
+            preferences.useMlock = repo.getPreference("useMlock")?.toBoolean() ?: true
+            preferences.useMmap = repo.getPreference("useMmap")?.toBoolean() ?: true
+            preferences.requireAuth = repo.getPreference("requireAuth")?.toBoolean() ?: true
+            preferences.analytics = repo.getPreference("analytics")?.toBoolean() ?: false
+            preferences.crashReporting = repo.getPreference("crashReporting")?.toBoolean() ?: true
+            preferences.notifyDownloads = repo.getPreference("notifyDownloads")?.toBoolean() ?: true
+            preferences.notifyServer = repo.getPreference("notifyServer")?.toBoolean() ?: true
+            preferences.notifyThermal = repo.getPreference("notifyThermal")?.toBoolean() ?: true
+            preferences.debugLogging = repo.getPreference("debugLogging")?.toBoolean() ?: false
+            preferences.experimentalFeatures = repo.getPreference("experimentalFeatures")?.toBoolean() ?: false
+        }
+    }
+
+    // Persist preference changes
+    val savePreference = { key: String, value: Boolean ->
+        scope.launch(Dispatchers.IO) {
+            viewModel.databaseRepository.setPreference(key, value.toString())
+        }
     }
 
     Column(
@@ -55,8 +100,8 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
             Column {
-                Text("Settings", style = Typography.DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
-                Text("Configure PLLM to your needs", style = Typography.BodyMedium, color = colors.textSecondary)
+                Text("Settings", style = DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                Text("Configure PLLM to your needs", style = BodyMedium, color = colors.textSecondary)
             }
         }
 
@@ -71,26 +116,26 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Auto-start Server",
                         subtitle = "Automatically start server on app launch",
-                        icon = androidx.compose.material.icons.filed.Dns,
-                        trailing = { Switch(checked = settings.value.autoStartServer, onCheckedChange = { settings.value = settings.value.copy(autoStartServer = it) }) }
+                        icon = Icons.Default.Dns,
+                        trailing = { Switch(checked = preferences.autoStartServer, onCheckedChange = { savePreference("autoStartServer", it); preferences.autoStartServer = it }) }
                     )
                     SettingRow(
                         title = "Keep Screen On",
                         subtitle = "Prevent screen timeout while server is running",
-                        icon = androidx.compose.material.icons.filed.ScreenLockPortrait,
-                        trailing = { Switch(checked = settings.value.keepScreenOn, onCheckedChange = { settings.value = settings.value.copy(keepScreenOn = it) }) }
+                        icon = Icons.Default.ScreenLockPortrait,
+                        trailing = { Switch(checked = preferences.keepScreenOn, onCheckedChange = { savePreference("keepScreenOn", it); preferences.keepScreenOn = it }) }
                     )
                     SettingRow(
                         title = "Haptic Feedback",
                         subtitle = "Vibrate on button presses",
-                        icon = androidx.compose.material.icons.filed.Vibration,
-                        trailing = { Switch(checked = settings.value.hapticFeedback, onCheckedChange = { settings.value = settings.value.copy(hapticFeedback = it) }) }
+                        icon = Icons.Default.Vibration,
+                        trailing = { Switch(checked = preferences.hapticFeedback, onCheckedChange = { savePreference("hapticFeedback", it); preferences.hapticFeedback = it }) }
                     )
                     SettingRow(
                         title = "Language",
                         subtitle = "English",
-                        icon = androidx.compose.material.icons.filed.Public,
-                        trailing = { Text("English", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Public,
+                        trailing = { Text("English", style = BodyMedium, color = colors.textTertiary) }
                     )
                 }
             }
@@ -101,14 +146,14 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Theme",
                         subtitle = "System default",
-                        icon = androidx.compose.material.icons.filed.Palette,
-                        trailing = { Text("System", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Palette,
+                        trailing = { Text("System", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Accent Color",
                         subtitle = "Purple",
-                        icon = androidx.compose.material.icons.filed.ColorLens,
-                        trailing = { Text("Purple", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.ColorLens,
+                        trailing = { Text("Purple", style = BodyMedium, color = colors.textTertiary) }
                     )
                 }
             }
@@ -119,32 +164,32 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Default Threads",
                         subtitle = "4 threads",
-                        icon = androidx.compose.material.icons.filed.Memory,
-                        trailing = { Text("4", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Memory,
+                        trailing = { Text("4", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Default Context Length",
                         subtitle = "4096 tokens",
-                        icon = androidx.compose.material.icons.filed.Storage,
-                        trailing = { Text("4096", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Storage,
+                        trailing = { Text("4096", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Default GPU Layers",
                         subtitle = "Auto (use all available)",
-                        icon = androidx.compose.material.icons.filed.Layers,
-                        trailing = { Text("Auto", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Layers,
+                        trailing = { Text("Auto", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Use MLock",
                         subtitle = "Lock model in RAM to prevent swapping",
-                        icon = androidx.compose.material.icons.filed.Lock,
-                        trailing = { Switch(checked = settings.value.useMlock, onCheckedChange = { settings.value = settings.value.copy(useMlock = it) }) }
+                        icon = Icons.Default.Lock,
+                        trailing = { Switch(checked = preferences.useMlock, onCheckedChange = { savePreference("useMlock", it); preferences.useMlock = it }) }
                     )
                     SettingRow(
                         title = "Use MMap",
                         subtitle = "Memory-map model file for faster loading",
-                        icon = androidx.compose.material.icons.filed.Storage,
-                        trailing = { Switch(checked = settings.value.useMmap, onCheckedChange = { settings.value = settings.value.copy(useMmap = it) }) }
+                        icon = Icons.Default.Storage,
+                        trailing = { Switch(checked = preferences.useMmap, onCheckedChange = { savePreference("useMmap", it); preferences.useMmap = it }) }
                     )
                 }
             }
@@ -155,32 +200,32 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Port",
                         subtitle = "8080",
-                        icon = androidx.compose.material.icons.filed.Router,
-                        trailing = { Text("8080", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Router,
+                        trailing = { Text("8080", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Bind Address",
                         subtitle = "0.0.0.0 (all interfaces)",
-                        icon = androidx.compose.material.icons.filed.Public,
-                        trailing = { Text("0.0.0.0", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Public,
+                        trailing = { Text("0.0.0.0", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Require Authentication",
                         subtitle = "API key required for all requests",
-                        icon = androidx.compose.material.icons.filed.Shield,
-                        trailing = { Switch(checked = settings.value.requireAuth, onCheckedChange = { settings.value = settings.value.copy(requireAuth = it) }) }
+                        icon = Icons.Default.Shield,
+                        trailing = { Switch(checked = preferences.requireAuth, onCheckedChange = { savePreference("requireAuth", it); preferences.requireAuth = it }) }
                     )
                     SettingRow(
                         title = "Max Concurrent Requests",
                         subtitle = "2 requests",
-                        icon = androidx.compose.material.icons.filed.People,
-                        trailing = { Text("2", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.People,
+                        trailing = { Text("2", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Request Timeout",
                         subtitle = "120 seconds",
-                        icon = androidx.compose.material.icons.filed.Timer,
-                        trailing = { Text("120s", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Timer,
+                        trailing = { Text("120s", style = BodyMedium, color = colors.textTertiary) }
                     )
                 }
             }
@@ -191,20 +236,20 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Download Path",
                         subtitle = "Internal storage /PLLM/Models",
-                        icon = androidx.compose.material.icons.filed.Folder,
-                        trailing = { Text("Default", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Folder,
+                        trailing = { Text("Default", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Max Model Storage",
                         subtitle = "10 GB",
-                        icon = androidx.compose.material.icons.filed.Storage,
-                        trailing = { Text("10 GB", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Storage,
+                        trailing = { Text("10 GB", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Clear Cache",
                         subtitle = "Remove temporary files",
-                        icon = androidx.compose.material.icons.filed.Delete,
-                        trailing = { androidx.compose.material3.TextButton(onClick = { /* clear cache */ }) { Text("Clear") } }
+                        icon = Icons.Default.Delete,
+                        trailing = { TextButton(onClick = { /* clear cache */ }) { Text("Clear") } }
                     )
                 }
             }
@@ -215,20 +260,20 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Analytics",
                         subtitle = "Help improve PLLM with anonymous usage data",
-                        icon = androidx.compose.material.icons.filed.BarChart,
-                        trailing = { Switch(checked = settings.value.analytics, onCheckedChange = { settings.value = settings.value.copy(analytics = it) }) }
+                        icon = Icons.Default.BarChart,
+                        trailing = { Switch(checked = preferences.analytics, onCheckedChange = { savePreference("analytics", it); preferences.analytics = it }) }
                     )
                     SettingRow(
                         title = "Crash Reporting",
                         subtitle = "Automatically send crash reports",
-                        icon = androidx.compose.material.icons.filed.BugReport,
-                        trailing = { Switch(checked = settings.value.crashReporting, onCheckedChange = { settings.value = settings.value.copy(crashReporting = it) }) }
+                        icon = Icons.Default.BugReport,
+                        trailing = { Switch(checked = preferences.crashReporting, onCheckedChange = { savePreference("crashReporting", it); preferences.crashReporting = it }) }
                     )
                     SettingRow(
                         title = "Local Data Only",
                         subtitle = "All data stays on this device",
-                        icon = androidx.compose.material.icons.filed.Lock,
-                        trailing = { Text("Enabled", style = Typography.BodyMedium, color = colors.success) }
+                        icon = Icons.Default.Lock,
+                        trailing = { Text("Enabled", style = BodyMedium, color = colors.success) }
                     )
                 }
             }
@@ -239,20 +284,20 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Model Downloads",
                         subtitle = "Notify when downloads complete",
-                        icon = androidx.compose.material.icons.filed.Download,
-                        trailing = { Switch(checked = settings.value.notifyDownloads, onCheckedChange = { settings.value = settings.value.copy(notifyDownloads = it) }) }
+                        icon = Icons.Default.Download,
+                        trailing = { Switch(checked = preferences.notifyDownloads, onCheckedChange = { savePreference("notifyDownloads", it); preferences.notifyDownloads = it }) }
                     )
                     SettingRow(
                         title = "Server Status",
                         subtitle = "Notify when server starts/stops",
-                        icon = androidx.compose.material.icons.filed.Dns,
-                        trailing = { Switch(checked = settings.value.notifyServer, onCheckedChange = { settings.value = settings.value.copy(notifyServer = it) }) }
+                        icon = Icons.Default.Dns,
+                        trailing = { Switch(checked = preferences.notifyServer, onCheckedChange = { savePreference("notifyServer", it); preferences.notifyServer = it }) }
                     )
                     SettingRow(
                         title = "Thermal Warnings",
                         subtitle = "Alert when device overheats",
-                        icon = androidx.compose.material.icons.filed.Thermostat,
-                        trailing = { Switch(checked = settings.value.notifyThermal, onCheckedChange = { settings.value = settings.value.copy(notifyThermal = it) }) }
+                        icon = Icons.Default.Thermostat,
+                        trailing = { Switch(checked = preferences.notifyThermal, onCheckedChange = { savePreference("notifyThermal", it); preferences.notifyThermal = it }) }
                     )
                 }
             }
@@ -263,20 +308,20 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Debug Logging",
                         subtitle = "Enable verbose logging",
-                        icon = androidx.compose.material.icons.filed.Terminal,
-                        trailing = { Switch(checked = settings.value.debugLogging, onCheckedChange = { settings.value = settings.value.copy(debugLogging = it) }) }
+                        icon = Icons.Default.Terminal,
+                        trailing = { Switch(checked = preferences.debugLogging, onCheckedChange = { savePreference("debugLogging", it); preferences.debugLogging = it }) }
                     )
                     SettingRow(
                         title = "Experimental Features",
                         subtitle = "Enable beta features",
-                        icon = androidx.compose.material.icons.filed.Science,
-                        trailing = { Switch(checked = settings.value.experimentalFeatures, onCheckedChange = { settings.value = settings.value.copy(experimentalFeatures = it) }) }
+                        icon = Icons.Default.Science,
+                        trailing = { Switch(checked = preferences.experimentalFeatures, onCheckedChange = { savePreference("experimentalFeatures", it); preferences.experimentalFeatures = it }) }
                     )
                     SettingRow(
                         title = "Reset All Settings",
                         subtitle = "Restore defaults",
-                        icon = androidx.compose.material.icons.filed.RotateCcw,
-                        trailing = { androidx.compose.material3.TextButton(onClick = { /* reset */ }) { Text("Reset") } }
+                        icon = Icons.Default.Restore,
+                        trailing = { TextButton(onClick = { /* reset */ }) { Text("Reset") } }
                     )
                 }
             }
@@ -287,32 +332,32 @@ fun SettingsScreen(
                     SettingRow(
                         title = "Version",
                         subtitle = "1.0.0",
-                        icon = androidx.compose.material.icons.filed.Info,
-                        trailing = { Text("1.0.0", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Info,
+                        trailing = { Text("1.0.0", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Build",
                         subtitle = "Debug",
-                        icon = androidx.compose.material.icons.filed.Source,
-                        trailing = { Text("Debug", style = Typography.BodyMedium, color = colors.textTertiary) }
+                        icon = Icons.Default.Source,
+                        trailing = { Text("Debug", style = BodyMedium, color = colors.textTertiary) }
                     )
                     SettingRow(
                         title = "Licenses",
                         subtitle = "View open source licenses",
-                        icon = androidx.compose.material.icons.filed.Gavel,
-                        trailing = { androidx.compose.material3.TextButton(onClick = { /* show licenses */ }) { Text("View") } }
+                        icon = Icons.Default.Gavel,
+                        trailing = { TextButton(onClick = { /* show licenses */ }) { Text("View") } }
                     )
                     SettingRow(
                         title = "Privacy Policy",
                         subtitle = "Read our privacy policy",
-                        icon = androidx.compose.material.icons.filed.PrivacyTip,
-                        trailing = { androidx.compose.material3.TextButton(onClick = { /* show privacy */ }) { Text("View") } }
+                        icon = Icons.Default.PrivacyTip,
+                        trailing = { TextButton(onClick = { /* show privacy */ }) { Text("View") } }
                     )
                     SettingRow(
                         title = "GitHub Repository",
-                        subtitle = "github.com/dsdexdev/PLLM",
-                        icon = androidx.compose.material.icons.filed.Source,
-                        trailing = { androidx.compose.material3.TextButton(onClick = { /* open github */ }) { Text("Open") } }
+                        subtitle = "github.com/Dandusnehith/PLLM-Phone-LLM-Hoster",
+                        icon = Icons.Default.Source,
+                        trailing = { TextButton(onClick = { /* open github */ }) { Text("Open") } }
                     )
                 }
             }
@@ -331,7 +376,7 @@ fun SettingsSection(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(title, style = Typography.TitleMedium, color = colors.textPrimary)
+        Text(title, style = TitleMedium, color = colors.textPrimary)
         androidx.compose.material3.Card(
             modifier = Modifier.fillMaxWidth(),
             colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = colors.surfaceCard),
@@ -373,15 +418,15 @@ fun SettingRow(
                 Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp).align(Alignment.Center))
             }
             Column {
-                Text(title, style = Typography.BodyMedium, color = colors.textPrimary)
-                Text(subtitle, style = Typography.BodySmall, color = colors.textSecondary)
+                Text(title, style = BodyMedium, color = colors.textPrimary)
+                Text(subtitle, style = BodySmall, color = colors.textSecondary)
             }
         }
         trailing()
     }
 }
 
-data class SettingsState(
+data class SettingsPreferences(
     var autoStartServer: Boolean = false,
     var keepScreenOn: Boolean = true,
     var hapticFeedback: Boolean = true,
@@ -395,34 +440,4 @@ data class SettingsState(
     var notifyThermal: Boolean = true,
     var debugLogging: Boolean = false,
     var experimentalFeatures: Boolean = false
-) {
-    fun copy(
-        autoStartServer: Boolean = this.autoStartServer,
-        keepScreenOn: Boolean = this.keepScreenOn,
-        hapticFeedback: Boolean = this.hapticFeedback,
-        useMlock: Boolean = this.useMlock,
-        useMmap: Boolean = this.useMmap,
-        requireAuth: Boolean = this.requireAuth,
-        analytics: Boolean = this.analytics,
-        crashReporting: Boolean = this.crashReporting,
-        notifyDownloads: Boolean = this.notifyDownloads,
-        notifyServer: Boolean = this.notifyServer,
-        notifyThermal: Boolean = this.notifyThermal,
-        debugLogging: Boolean = this.debugLogging,
-        experimentalFeatures: Boolean = this.experimentalFeatures
-    ) = SettingsState(
-        autoStartServer = autoStartServer,
-        keepScreenOn = keepScreenOn,
-        hapticFeedback = hapticFeedback,
-        useMlock = useMlock,
-        useMmap = useMmap,
-        requireAuth = requireAuth,
-        analytics = analytics,
-        crashReporting = crashReporting,
-        notifyDownloads = notifyDownloads,
-        notifyServer = notifyServer,
-        notifyThermal = notifyThermal,
-        debugLogging = debugLogging,
-        experimentalFeatures = experimentalFeatures
-    )
-}
+)

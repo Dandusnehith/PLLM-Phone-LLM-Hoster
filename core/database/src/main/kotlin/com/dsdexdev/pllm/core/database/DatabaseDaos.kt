@@ -1,6 +1,5 @@
 package com.dsdexdev.pllm.core.database
 
-import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -213,6 +212,9 @@ interface ClientConnectionDao {
     @Query("SELECT * FROM client_connections WHERE isActive = 1 ORDER BY lastSeen DESC")
     suspend fun getActive(): List<ClientConnectionEntity>
 
+    @Query("SELECT * FROM client_connections WHERE isActive = 1 ORDER BY lastSeen DESC")
+    fun getActiveFlow(): Flow<List<ClientConnectionEntity>>
+
     @Query("SELECT * FROM client_connections WHERE clientId = :clientId")
     suspend fun getByClientId(clientId: String): ClientConnectionEntity?
 
@@ -288,6 +290,9 @@ interface AutomationRuleDao {
     @Query("SELECT * FROM automation_rules WHERE isEnabled = 1 ORDER BY createdAt DESC")
     suspend fun getEnabled(): List<AutomationRuleEntity>
 
+    @Query("SELECT * FROM automation_rules WHERE isEnabled = 1 ORDER BY createdAt DESC")
+    fun getEnabledFlow(): Flow<List<AutomationRuleEntity>>
+
     @Query("UPDATE automation_rules SET lastTriggered = :now, triggerCount = triggerCount + 1 WHERE id = :id")
     suspend fun recordTrigger(id: String, now: Long): Int
 
@@ -306,7 +311,7 @@ interface ActivityLogDao {
     @Query("SELECT * FROM activity_log ORDER BY timestamp DESC LIMIT :limit")
     suspend fun getRecent(limit: Int): List<ActivityLogEntity>
 
-    @Query("SELECT * FROM activity_log ORDER BY timestamp DESC")
+    @Query("SELECT * FROM activity_log ORDER BY timestamp DESC LIMIT :limit")
     fun getRecentFlow(limit: Int): Flow<List<ActivityLogEntity>>
 
     @Query("SELECT * FROM activity_log WHERE modelId = :modelId ORDER BY timestamp DESC LIMIT :limit")

@@ -1,6 +1,7 @@
 package com.dsdexdev.pllm.core.common
 
 import kotlinx.serialization.Serializable
+import kotlin.math.min
 
 /**
  * Model metadata and configuration information.

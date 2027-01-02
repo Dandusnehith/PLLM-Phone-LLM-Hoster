@@ -39,13 +39,14 @@ sealed interface Result<out T> {
         is Failure -> this as Failure
     }
 
-    fun onSuccess(action: (T) -> Unit): Result<T> = when (this) {
-        is Success -> { action(value); this }
-        is Failure -> this
-    }
+}
 
-    fun onFailure(action: (Throwable) -> Unit): Result<T> = when (this) {
-        is Success -> this
-        is Failure -> { action(exception); this }
-    }
+inline fun <T> Result<T>.onSuccess(action: (T) -> Unit): Result<T> {
+    if (this is Result.Success) action(value)
+    return this
+}
+
+inline fun <T> Result<T>.onFailure(action: (Throwable) -> Unit): Result<T> {
+    if (this is Result.Failure) action(exception)
+    return this
 }

@@ -1,5 +1,6 @@
 package com.dsdexdev.pllm.core.designsystem.theme
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 
 /**

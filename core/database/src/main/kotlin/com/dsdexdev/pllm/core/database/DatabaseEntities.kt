@@ -60,10 +60,10 @@ class Converters {
     fun stringToList(str: String): List<String> = Json.Default.decodeFromString(str)
 
     @androidx.room.TypeConverter
-    fun inferenceSettingsToString(settings: ModelInfo.InferenceSettings): String = Json.Default.encodeToString(settings)
+    fun inferenceSettingsToString(settings: com.dsdexdev.pllm.core.common.InferenceSettings): String = Json.Default.encodeToString(settings)
 
     @androidx.room.TypeConverter
-    fun stringToInferenceSettings(str: String): ModelInfo.InferenceSettings = Json.Default.decodeFromString(str)
+    fun stringToInferenceSettings(str: String): com.dsdexdev.pllm.core.common.InferenceSettings = Json.Default.decodeFromString(str)
 }
 
 /**
@@ -80,6 +80,7 @@ class Converters {
 )
 @TypeConverters(Converters::class)
 data class ModelEntity(
+    val isLoaded: Boolean = false,
     @PrimaryKey val id: String,
     val name: String,
     val author: String,
@@ -100,7 +101,7 @@ data class ModelEntity(
     val downloadProgress: Float = 0f,
     val downloadStatus: DownloadStatus = DownloadStatus.NOT_STARTED,
     val compatibility: ModelCompatibility = ModelCompatibility.UNKNOWN,
-    val recommendedSettings: ModelInfo.InferenceSettings,
+    val recommendedSettings: com.dsdexdev.pllm.core.common.InferenceSettings,
     val dateAdded: Long = System.currentTimeMillis(),
     val lastUsed: Long = 0,
     val downloadUrl: String? = null

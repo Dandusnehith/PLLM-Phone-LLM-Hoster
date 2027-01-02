@@ -1,19 +1,24 @@
 package com.dsdexdev.pllm.server.api
 
-import com.dsdexdev.pllm.core.common.ApiModels.*
+import com.dsdexdev.pllm.core.common.*
 import com.dsdexdev.pllm.core.common.GenerationConfig
 import com.dsdexdev.pllm.core.common.InferenceBackend
 import com.dsdexdev.pllm.core.common.InferenceState
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import com.dsdexdev.pllm.inference.api.InferenceEngine
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
-import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.serialization.*
+import io.ktor.http.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.trySendBlocking
+import kotlinx.coroutines.channels.consumeEach
+import kotlinx.serialization.encodeToString
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
@@ -48,7 +53,7 @@ class ApiRoutes(
             val modelData = models.map { model ->
                 ModelData(
                     id = model.id,
-                    created = model.dateAdded / 1000,
+                    created = 0L,
                     owned_by = model.author
                 )
             }
@@ -61,7 +66,7 @@ class ApiRoutes(
             modelProvider.getModel(modelId)?.let { model ->
                 call.respond(ModelData(
                     id = model.id,
-                    created = model.dateAdded / 1000,
+                    created = 0L,
                     owned_by = model.author
                 ))
             } ?: call.respondError(404, "Model not found")
@@ -86,7 +91,7 @@ class ApiRoutes(
         }
     }
 
-    private fun Route.handleChatCompletion(request: ChatCompletionRequest) {
+    private suspend fun RoutingContext.handleChatCompletion(request: ChatCompletionRequest) {
         // Validate model
         val model = modelProvider.getModel(request.model) ?: run {
             call.respondError(404, ErrorResponse(ApiError("Model not found: ${request.model}", "model_not_found")))
@@ -103,14 +108,14 @@ class ApiRoutes(
         val prompt = convertMessagesToPrompt(request.messages)
 
         val config = GenerationConfig(
-            maxTokens = request.max_tokens ?? 2048,
-            temperature = request.temperature ?? 0.7f,
-            topP = request.top_p ?? 0.9f,
-            topK = request.top_k ?? 40,
+            maxTokens = request.max_tokens ?: 2048,
+            temperature = request.temperature ?: 0.7f,
+            topP = request.top_p ?: 0.9f,
+            topK = request.top_k ?: 40,
             repeatPenalty = 1.1f,
-            seed = request.seed ?? -1,
+            seed = request.seed ?: -1,
             stopSequences = request.stop ?: emptyList(),
-            stream = request.stream ?? false
+            stream = request.stream ?: false
         )
 
         if (config.stream) {
@@ -120,7 +125,7 @@ class ApiRoutes(
         }
     }
 
-    private fun Route.handleNonStreamingChatCompletion(
+    private suspend fun RoutingContext.handleNonStreamingChatCompletion(
         request: ChatCompletionRequest,
         prompt: String,
         config: GenerationConfig
@@ -146,7 +151,7 @@ class ApiRoutes(
         }
     }
 
-    private fun Route.handleStreamingChatCompletion(
+    private suspend fun RoutingContext.handleStreamingChatCompletion(
         request: ChatCompletionRequest,
         prompt: String,
         config: GenerationConfig
@@ -169,7 +174,7 @@ class ApiRoutes(
                 delta = ChatDelta(role = "assistant")
             ))
         )
-        channel.send("data: ${Json.Default.encodeToString(initialChunk)}\n\n")
+        channel.send("data: ${Json.encodeToString(initialChunk)}\n\n")
 
         // Start generation
         val job = kotlinx.coroutines.GlobalScope.launch {
@@ -182,7 +187,7 @@ class ApiRoutes(
                         delta = ChatDelta(content = token)
                     ))
                 )
-                channel.send("data: ${Json.Default.encodeToString(chunk)}\n\n")
+                channel.trySendBlocking("data: ${Json.encodeToString(chunk)}\n\n").getOrThrow()
             }
 
             result.onSuccess { generationResult ->
@@ -195,7 +200,7 @@ class ApiRoutes(
                         finish_reason = generationResult.finishReason.name.lowercase()
                     ))
                 )
-                channel.send("data: ${Json.Default.encodeToString(finalChunk)}\n\n")
+                channel.send("data: ${Json.encodeToString(finalChunk)}\n\n")
                 channel.send("data: [DONE]\n\n")
                 channel.close()
             }.onFailure { error ->
@@ -208,14 +213,14 @@ class ApiRoutes(
                         finish_reason = "error"
                     ))
                 )
-                channel.send("data: ${Json.Default.encodeToString(errorChunk)}\n\n")
+                channel.send("data: ${Json.encodeToString(errorChunk)}\n\n")
                 channel.send("data: [DONE]\n\n")
                 channel.close()
             }
         }
 
         // Stream response
-        call.respondWriter("text/event-stream") {
+        call.respondTextWriter(contentType = ContentType.Text.EventStream) {
             channel.consumeEach { line ->
                 write(line)
                 flush()
@@ -224,7 +229,7 @@ class ApiRoutes(
         job.cancel()
     }
 
-    private fun Route.handleCompletion(request: CompletionRequest) {
+    private suspend fun RoutingContext.handleCompletion(request: CompletionRequest) {
         val model = modelProvider.getModel(request.model) ?: run {
             call.respondError(404, ErrorResponse(ApiError("Model not found: ${request.model}", "model_not_found")))
             return@handleCompletion
@@ -236,14 +241,14 @@ class ApiRoutes(
         }
 
         val config = GenerationConfig(
-            maxTokens = request.max_tokens ?? 2048,
-            temperature = request.temperature ?? 0.7f,
-            topP = request.top_p ?? 0.9f,
+            maxTokens = request.max_tokens ?: 2048,
+            temperature = request.temperature ?: 0.7f,
+            topP = request.top_p ?: 0.9f,
             topK = 40,
             repeatPenalty = 1.1f,
-            seed = request.seed ?? -1,
+            seed = request.seed ?: -1,
             stopSequences = request.stop ?: emptyList(),
-            stream = request.stream ?? false
+            stream = request.stream ?: false
         )
 
         if (config.stream) {
@@ -268,7 +273,7 @@ class ApiRoutes(
                         )),
                         usage = Usage(0, 0, 0)
                     )
-                    channel.send("data: ${Json.Default.encodeToString(chunk)}\n\n")
+                    channel.trySendBlocking("data: ${Json.encodeToString(chunk)}\n\n").getOrThrow()
                 }
 
                 result.onSuccess { generationResult ->
@@ -286,7 +291,7 @@ class ApiRoutes(
                             total_tokens = generationResult.promptTokens + generationResult.tokensGenerated
                         )
                     )
-                    channel.send("data: ${Json.Default.encodeToString(finalChunk)}\n\n")
+                    channel.send("data: ${Json.encodeToString(finalChunk)}\n\n")
                     channel.send("data: [DONE]\n\n")
                     channel.close()
                 }.onFailure { error ->
@@ -295,7 +300,7 @@ class ApiRoutes(
                 }
             }
 
-            call.respondWriter("text/event-stream") {
+            call.respondTextWriter(contentType = ContentType.Text.EventStream) {
                 channel.consumeEach { line ->
                     write(line)
                     flush()
@@ -357,8 +362,8 @@ interface ServerConfigProvider {
  * Model provider interface
  */
 interface ModelProvider {
-    fun getAvailableModels(): List<ModelInfo>
-    fun getModel(id: String): ModelInfo?
+    suspend fun getAvailableModels(): List<ModelInfo>
+    suspend fun getModel(id: String): ModelInfo?
 }
 
 /**
@@ -366,26 +371,18 @@ interface ModelProvider {
  */
 fun Application.configureAuth(configProvider: ServerConfigProvider) {
     if (!configProvider.requireAuth) return
-
     install(Authentication) {
-        jwt("api-key") {
-            verifier(ApiKeyVerifier(configProvider.apiKey))
-            validate { credential ->
-                if (credential.payload["key"] == configProvider.apiKey) {
-                    JWTPrincipal(credential.payload)
-                } else null
+        bearer("api-key") {
+            authenticate { credential ->
+                if (configProvider.apiKey.isNotEmpty() && java.security.MessageDigest.isEqual(
+                    credential.token.toByteArray(), configProvider.apiKey.toByteArray()))
+                    UserIdPrincipal("api-client") else null
             }
         }
     }
 }
 
-class ApiKeyVerifier(private val apiKey: String) : JWTVerifier {
-    override fun verify(token: String): JWTCredential? {
-        // Simple API key verification
-        return if (token == apiKey) {
-            JWTCredential(mapOf("key" to apiKey))
-        } else null
-    }
-}
-
-data class JWTPrincipal(val payload: Map<String, Any>) : io.ktor.server.auth.Principal
+private suspend fun ApplicationCall.respondError(status: Int, message: String) =
+    respond(HttpStatusCode.fromValue(status), ErrorResponse(ApiError(message, "request_error")))
+private suspend fun ApplicationCall.respondError(status: Int, error: ErrorResponse) =
+    respond(HttpStatusCode.fromValue(status), error)

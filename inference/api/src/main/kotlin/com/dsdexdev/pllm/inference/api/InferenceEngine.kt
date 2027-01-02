@@ -6,6 +6,8 @@ import com.dsdexdev.pllm.core.common.InferenceBackend
 import com.dsdexdev.pllm.core.common.InferenceState
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import kotlinx.coroutines.flow.Flow
 
 /**

@@ -1,5 +1,6 @@
 package com.dsdexdev.pllm.feature.connections
 
+import com.dsdexdev.pllm.core.common.Result
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dsdexdev.pllm.core.database.ClientConnectionEntity
@@ -8,11 +9,8 @@ import com.dsdexdev.pllm.server.runtime.PLLMServer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 
-@HiltViewModel
-class ConnectionsViewModel @Inject constructor(
+class ConnectionsViewModel constructor(
     private val database: PLLMDatabase,
     private val server: PLLMServer
 ) : ViewModel() {

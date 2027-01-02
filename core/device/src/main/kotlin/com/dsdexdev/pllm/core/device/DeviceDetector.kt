@@ -1,5 +1,8 @@
 package com.dsdexdev.pllm.core.device
 
+import kotlin.math.min
+import kotlin.math.max
+import kotlinx.coroutines.channels.awaitClose
 import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -12,6 +15,8 @@ import androidx.window.layout.WindowLayoutInfo
 import com.dsdexdev.pllm.core.common.DeviceInfo
 import com.dsdexdev.pllm.core.common.FoldableType
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -35,7 +40,7 @@ class DeviceDetector(private val context: Context) {
             val memoryInfo = ActivityManager.MemoryInfo()
             activityManager.getMemoryInfo(memoryInfo)
 
-            val totalRam = getTotalRam()
+            val totalRam = memoryInfo.totalMem
             val availableRam = memoryInfo.availMem
             val storage = getStorageInfo()
             val isFoldable = isFoldableDevice()
@@ -113,9 +118,10 @@ class DeviceDetector(private val context: Context) {
     fun observeFoldState(): Flow<FoldState> = callbackFlow {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val windowInfoTracker = WindowInfoTracker.getOrCreate(context)
-            val subscription = windowInfoTracker.windowLayoutInfo(context).collect { windowLayoutInfo ->
+            val subscription = launch { windowInfoTracker.windowLayoutInfo(context).collect { windowLayoutInfo ->
                 val foldState = parseFoldState(windowLayoutInfo)
                 trySend(foldState)
+            }
             }
             awaitClose { subscription.cancel() }
         } else {
@@ -140,8 +146,7 @@ class DeviceDetector(private val context: Context) {
     }
 
     private fun isFoldableDevice(): Boolean {
-        return context.packageManager.hasSystemFeature(PackageManager.FEATURE_FOLDABLE) ||
-               context.resources.getBoolean(android.R.bool.config_isFoldable) ||
+        return context.packageManager.hasSystemFeature("android.hardware.type.foldable") ||
                isSamsungFoldable() ||
                isGoogleFoldable()
     }
@@ -180,8 +185,8 @@ class DeviceDetector(private val context: Context) {
 
     private fun getGpuInfo(): String {
         return try {
-            val egl = android.opengl.EGLContext.getEGL()
-            val display = egl.eglGetDisplay(android.opengl.EGL14.EGL_DEFAULT_DISPLAY)
+            val egl = javax.microedition.khronos.egl.EGLContext.getEGL() as javax.microedition.khronos.egl.EGL10
+            val display = egl.eglGetDisplay(javax.microedition.khronos.egl.EGL10.EGL_DEFAULT_DISPLAY)
             val vendor = egl.eglQueryString(display, android.opengl.EGL14.EGL_VENDOR)
             val renderer = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_RENDERER)
             val glVersion = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_VERSION)
@@ -331,7 +336,7 @@ class DeviceDetector(private val context: Context) {
 /**
  * Device performance tier classification.
  */
-enum class PerformanceTier {
+enum class PerformanceTier(val displayName: String, val description: String) {
     ENTRY_LEVEL("Entry Level", "Basic inference only, very small models"),
     BASIC("Basic", "Small models (1-3B), limited context"),
     MID_RANGE("Mid Range", "Medium models (3-7B), decent context"),
@@ -339,8 +344,6 @@ enum class PerformanceTier {
     FLAGSHIP("Flagship", "Large models (13B+), full context"),
     HIGH_MEMORY_FLAGSHIP("High-Memory Flagship", "Very large models (30B+), extended context");
 
-    val displayName: String
-    val description: String
 }
 
 /**

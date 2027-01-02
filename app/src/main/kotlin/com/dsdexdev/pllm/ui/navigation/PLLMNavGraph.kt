@@ -12,7 +12,7 @@ import com.dsdexdev.pllm.feature.connections.ConnectionsScreen
 import com.dsdexdev.pllm.feature.performance.PerformanceScreen
 import com.dsdexdev.pllm.feature.automations.AutomationsScreen
 import com.dsdexdev.pllm.feature.settings.SettingsScreen
-import com.dsdexdev.pllm.MainViewModel
+import com.dsdexdev.pllm.PLLMApplication
 
 /**
  * PLLM Navigation Graph
@@ -21,60 +21,11 @@ import com.dsdexdev.pllm.MainViewModel
 
 @Composable
 fun PLLMNavHost(
-    viewModel: MainViewModel,
+    viewModel: PLLMApplication,
     startDestination: String = "dashboard"
 ) {
     val navController = rememberNavController()
-    NavHost(navController, startDestination) {
-        composable("dashboard") {
-            DashboardScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("models") {
-            ModelsScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("studio") {
-            StudioScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("server") {
-            ServerScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("connections") {
-            ConnectionsScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("performance") {
-            PerformanceScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("automations") {
-            AutomationsScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-        composable("settings") {
-            SettingsScreen(
-                viewModel = viewModel,
-                onNavigate = { route -> navController.navigate(route) }
-            )
-        }
-    }
+    com.dsdexdev.pllm.MainScreen(navController, viewModel, startDestination = startDestination)
 }
 
 /**

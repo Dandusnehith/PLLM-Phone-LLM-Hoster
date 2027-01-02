@@ -112,7 +112,7 @@ class DatabaseRepository(private val database: PLLMDatabase) {
 
     // Client connections
     val clientConnections = database.clientConnectionDao().getAllFlow()
-    val activeConnections = database.clientConnectionDao().getActive()
+    val activeConnections = database.clientConnectionDao().getActiveFlow()
 
     suspend fun insertConnection(connection: ClientConnectionEntity) = database.clientConnectionDao().insert(connection)
     suspend fun updateConnection(connection: ClientConnectionEntity) = database.clientConnectionDao().update(connection)
@@ -134,7 +134,7 @@ class DatabaseRepository(private val database: PLLMDatabase) {
 
     // Automation rules
     val automationRules = database.automationRuleDao().getAllFlow()
-    val enabledRules = database.automationRuleDao().getEnabled()
+    val enabledRules = database.automationRuleDao().getEnabledFlow()
 
     suspend fun insertAutomationRule(rule: AutomationRuleEntity) = database.automationRuleDao().insert(rule)
     suspend fun updateAutomationRule(rule: AutomationRuleEntity) = database.automationRuleDao().update(rule)

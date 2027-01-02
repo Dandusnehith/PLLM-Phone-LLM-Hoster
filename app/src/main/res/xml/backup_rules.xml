@@ -2,8 +2,10 @@
 <full-backup-content>
     <include domain="database" path="pllm_database" />
     <include domain="sharedpref" path="." />
-    <exclude domain="file" path="models/" />
-    <exclude domain="file" path="downloads/" />
-    <exclude domain="file" path="logs/" />
-    <exclude domain="file" path="cache/" />
+    <include domain="file" path=".">
+        <exclude domain="file" path="models/" />
+        <exclude domain="file" path="downloads/" />
+        <exclude domain="file" path="logs/" />
+        <exclude domain="file" path="cache/" />
+    </include>
 </full-backup-content>

@@ -1,23 +1,21 @@
 plugins {
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
 }
 
 android {
-    namespace = "com.dsdexdev.pllm.inference.native"
-    compileSdk = providers.gradleProperty("android.compileSdk").get().toInt()
+    namespace = "com.dsdexdev.pllm.inference.jni"
+    compileSdk = 34
+    ndkVersion = providers.gradleProperty("android.ndkVersion").get()
 
     defaultConfig {
-        minSdk = providers.gradleProperty("android.minSdk").get().toInt()
-        targetSdk = providers.gradleProperty("android.targetSdk").get().toInt()
-        versionCode = providers.gradleProperty("android.versionCode").get().toInt()
-        versionName = providers.gradleProperty("android.versionName").get()
+        minSdk = 24
 
         externalNativeBuild {
             cmake {
                 cppFlags += "-std=c++17 -O3 -DNDEBUG"
                 arguments += "-DANDROID_STL=c++_shared"
-                abiFilters = providers.gradleProperty("android.abiFilters").get().split(",")
+                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
             }
         }
     }
@@ -38,7 +36,7 @@ android {
     externalNativeBuild {
         cmake {
             path = file("CMakeLists.txt")
-            version = providers.gradleProperty("android.cmakeVersion").get()
+            version = "3.22.1"
         }
     }
 }
@@ -47,5 +45,5 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":inference:api"))
 
-    testImplementation(libs.junit)
+    testImplementation("junit:junit:4.13.2")
 }

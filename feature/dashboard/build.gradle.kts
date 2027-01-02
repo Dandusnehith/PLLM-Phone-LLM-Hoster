@@ -1,19 +1,17 @@
 plugins {
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.kotlinAndroid)
-    alias(libs.plugins.kotlinCompose)
-    alias(libs.plugins.kotlinSerialization)
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
     namespace = "com.dsdexdev.pllm.feature.dashboard"
-    compileSdk = providers.gradleProperty("android.compileSdk").get().toInt()
+    compileSdk = 34
 
     defaultConfig {
-        minSdk = providers.gradleProperty("android.minSdk").get().toInt()
-        targetSdk = providers.gradleProperty("android.targetSdk").get().toInt()
-        versionCode = providers.gradleProperty("android.versionCode").get().toInt()
-        versionName = providers.gradleProperty("android.versionName").get()
+        minSdk = 24
+        targetSdk = 34
     }
 
     compileOptions {
@@ -29,9 +27,6 @@ android {
         )
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = providers.gradleProperty("compose.compiler.version").get()
-    }
 
     buildFeatures {
         compose = true
@@ -39,6 +34,12 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:database"))
+    implementation(project(":data"))
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
     implementation(project(":core:common"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:device"))
@@ -48,20 +49,20 @@ dependencies {
     implementation(project(":server:api"))
     implementation(project(":modelmanager"))
 
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.material3.adaptive)
-    implementation(libs.compose.runtime)
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.animation)
+    implementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3.adaptive:adaptive:1.0.0")
+    implementation("androidx.compose.runtime:runtime")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
 
-    implementation(libs.coroutines.core)
-    implementation(libs.coroutines.android)
-    implementation(libs.serialization.json)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
-    testImplementation(libs.junit)
-    testImplementation(libs.truth)
-    testImplementation(libs.mockk)
-    testImplementation(libs.turbine)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.google.truth:truth:1.1.3")
+    testImplementation("io.mockk:mockk:1.13.14")
+    testImplementation("app.cash.turbine:turbine:1.0.0")
 }

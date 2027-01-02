@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Neural network foreground for adaptive icon -->
+    <group android:translateX="18" android:translateY="18">
+        <!-- Central node -->
+        <path
+            android:fillColor="#7C3AED"
+            android:pathData="M54,54m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+
+        <!-- Outer nodes - cardinal directions -->
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M54,18m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M90,54m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M54,90m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M18,54m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+
+        <!-- Outer nodes - diagonal directions -->
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M84,24m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M84,84m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M24,84m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        <path
+            android:fillColor="#A855F7"
+            android:pathData="M24,24m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+
+        <!-- Connections from center to cardinal nodes -->
+        <path
+            android:fillColor="#7C3AED"
+            android:strokeWidth="1.5"
+            android:strokeColor="#A855F7"
+            android:strokeAlpha="0.4"
+            android:pathData="M54,42 L54,25 M66,54 L77,54 M54,66 L54,77 M42,54 L31,54" />
+
+        <!-- Connections from center to diagonal nodes -->
+        <path
+            android:fillColor="#7C3AED"
+            android:strokeWidth="1"
+            android:strokeColor="#A855F7"
+            android:strokeAlpha="0.3"
+            android:pathData="M58,46 L72,32 M72,62 L84,76 M46,76 L32,84 M32,46 L46,32" />
+
+        <!-- Inner ring connections -->
+        <path
+            android:strokeWidth="1"
+            android:strokeColor="#A855F7"
+            android:strokeAlpha="0.25"
+            android:pathData="M54,25 L72,32 L77,54 L72,76 L54,77 L32,76 L31,54 L32,32 Z" />
+
+        <!-- Phone silhouette - subtle -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.1"
+            android:pathData="M42,14 L42,98 66,98 66,14 Z M50,10 L58,10 58,14 50,14 Z M54,60m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    </group>
+</vector>

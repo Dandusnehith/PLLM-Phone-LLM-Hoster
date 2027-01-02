@@ -1,11 +1,14 @@
 package com.dsdexdev.pllm.core.security
 
+import java.util.concurrent.ConcurrentHashMap
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.charset.StandardCharsets
@@ -167,8 +170,7 @@ class SecurityManager(private val context: Context) {
     /**
      * Get or create encryption key
      */
-    private fun getOrCreateEncryptionKey(): SecretKey = withContext(Dispatchers.IO) {
-        Result.runCatching {
+    private fun getOrCreateEncryptionKey(): SecretKey {
             val keyStore = java.security.KeyStore.getInstance("AndroidKeyStore")
             keyStore.load(null)
 
@@ -184,7 +186,6 @@ class SecurityManager(private val context: Context) {
                 .setKeySize(256)
                 .build())
             return keyGenerator.generateKey()
-        }.getOrThrow()
     }
 
     /**

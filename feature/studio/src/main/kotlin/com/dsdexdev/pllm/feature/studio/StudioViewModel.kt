@@ -7,6 +7,8 @@ import com.dsdexdev.pllm.core.common.GenerationResult
 import com.dsdexdev.pllm.core.common.InferenceState
 import com.dsdexdev.pllm.core.common.ModelInfo
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import com.dsdexdev.pllm.core.database.ConversationEntity
 import com.dsdexdev.pllm.core.database.MessageEntity
 import com.dsdexdev.pllm.core.database.PLLMDatabase
@@ -15,11 +17,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 
-@HiltViewModel
-class StudioViewModel @Inject constructor(
+class StudioViewModel constructor(
     private val database: PLLMDatabase,
     private val inferenceEngine: InferenceEngine
 ) : ViewModel() {
@@ -142,7 +141,7 @@ class StudioViewModel @Inject constructor(
         }
     }
 
-    private fun generateResponse() {
+    private suspend fun generateResponse() {
         val config = GenerationConfig(
             maxTokens = _maxTokens.value,
             temperature = _temperature.value,
@@ -253,12 +252,4 @@ data class ChatMessage(
     val timestamp: Long = System.currentTimeMillis(),
     val tokensUsed: Int = 0,
     val generationTimeMs: Long = 0
-) {
-    fun copy(role: String = this.role,
-             content: String = this.content,
-             timestamp: Long = this.timestamp,
-             tokensUsed: Int = this.tokensUsed,
-             generationTimeMs: Long = this.generationTimeMs): ChatMessage {
-        return ChatMessage(role, content, timestamp, tokensUsed, generationTimeMs)
-    }
-}
+)

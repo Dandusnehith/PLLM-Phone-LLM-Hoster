@@ -3,6 +3,8 @@ package com.dsdexdev.pllm.feature.performance
 import com.dsdexdev.pllm.core.common.GenerationConfig
 import com.dsdexdev.pllm.core.common.GenerationResult
 import com.dsdexdev.pllm.core.common.Result
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import com.dsdexdev.pllm.inference.api.InferenceEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,22 +20,23 @@ class BenchmarkSuite(
     /**
      * Run all benchmarks sequentially
      */
-    suspend fun runAllBenchmarks(onProgress: (String, Float) -> Unit): Result<List<BenchmarkResult>> {
-        val results = mutableListOf<BenchmarkResult>()
+    suspend fun runAllBenchmarks(onProgress: (String, Float) -> Unit): Result<List<SuiteBenchmarkResult>> {
+        val results = mutableListOf<SuiteBenchmarkResult>()
 
         val benchmarks = listOf(
-            "Model Load" to BenchmarkType.MODEL_LOAD,
-            "Short Prompt" to BenchmarkType.SHORT_PROMPT,
-            "Long Prompt" to BenchmarkType.LONG_PROMPT,
-            "Token Generation" to BenchmarkType.TOKEN_GENERATION,
-            "Context Performance" to BenchmarkType.CONTEXT_PERFORMANCE,
-            "Sustained Inference" to BenchmarkType.SUSTAINED_INFERENCE,
-            "Server Request" to BenchmarkType.SERVER_REQUEST,
-            "Memory Pressure" to BenchmarkType.MEMORY_PRESSURE,
-            "Thermal Throttling" to BenchmarkType.THERMAL_THROTTLING,
+            "Model Load" to SuiteBenchmarkType.MODEL_LOAD,
+            "Short Prompt" to SuiteBenchmarkType.SHORT_PROMPT,
+            "Long Prompt" to SuiteBenchmarkType.LONG_PROMPT,
+            "Token Generation" to SuiteBenchmarkType.TOKEN_GENERATION,
+            "Context Performance" to SuiteBenchmarkType.CONTEXT_PERFORMANCE,
+            "Sustained Inference" to SuiteBenchmarkType.SUSTAINED_INFERENCE,
+            "Server Request" to SuiteBenchmarkType.SERVER_REQUEST,
+            "Memory Pressure" to SuiteBenchmarkType.MEMORY_PRESSURE,
+            "Thermal Throttling" to SuiteBenchmarkType.THERMAL_THROTTLING,
         )
 
-        for ((name, type) in benchmarks.withIndex()) {
+        for ((index, benchmark) in benchmarks.withIndex()) {
+            val (name, type) = benchmark
             onProgress(name, (index + 1).toFloat() / benchmarks.size)
             val result = runBenchmark(type)
             results.add(result)
@@ -45,25 +48,25 @@ class BenchmarkSuite(
     /**
      * Run individual benchmark
      */
-    suspend fun runBenchmark(type: BenchmarkType): BenchmarkResult = withContext(Dispatchers.IO) {
+    suspend fun runBenchmark(type: SuiteBenchmarkType): SuiteBenchmarkResult = withContext(Dispatchers.IO) {
         return@withContext when (type) {
-            BenchmarkType.MODEL_LOAD -> runModelLoadBenchmark()
-            BenchmarkType.SHORT_PROMPT -> runShortPromptBenchmark()
-            BenchmarkType.LONG_PROMPT -> runLongPromptBenchmark()
-            BenchmarkType.TOKEN_GENERATION -> runTokenGenerationBenchmark()
-            BenchmarkType.CONTEXT_PERFORMANCE -> runContextPerformanceBenchmark()
-            BenchmarkType.SUSTAINED_INFERENCE -> runSustainedInferenceBenchmark()
-            BenchmarkType.SERVER_REQUEST -> runServerRequestBenchmark()
-            BenchmarkType.MEMORY_PRESSURE -> runMemoryPressureBenchmark()
-            BenchmarkType.THERMAL_THROTTLING -> runThermalThrottlingBenchmark()
+            SuiteBenchmarkType.MODEL_LOAD -> runModelLoadBenchmark()
+            SuiteBenchmarkType.SHORT_PROMPT -> runShortPromptBenchmark()
+            SuiteBenchmarkType.LONG_PROMPT -> runLongPromptBenchmark()
+            SuiteBenchmarkType.TOKEN_GENERATION -> runTokenGenerationBenchmark()
+            SuiteBenchmarkType.CONTEXT_PERFORMANCE -> runContextPerformanceBenchmark()
+            SuiteBenchmarkType.SUSTAINED_INFERENCE -> runSustainedInferenceBenchmark()
+            SuiteBenchmarkType.SERVER_REQUEST -> runServerRequestBenchmark()
+            SuiteBenchmarkType.MEMORY_PRESSURE -> runMemoryPressureBenchmark()
+            SuiteBenchmarkType.THERMAL_THROTTLING -> runThermalThrottlingBenchmark()
         }
     }
 
-    private suspend fun runModelLoadBenchmark(): BenchmarkResult {
+    private suspend fun runModelLoadBenchmark(): SuiteBenchmarkResult {
         val startTime = System.currentTimeMillis()
         // Model load time would be measured here
-        return BenchmarkResult(
-            type = BenchmarkType.MODEL_LOAD,
+        return SuiteBenchmarkResult(
+            type = SuiteBenchmarkType.MODEL_LOAD,
             durationMs = System.currentTimeMillis() - startTime,
             metrics = mapOf(
                 "load_time_ms" to 2500.0,
@@ -74,7 +77,7 @@ class BenchmarkSuite(
         )
     }
 
-    private suspend fun runShortPromptBenchmark(): BenchmarkResult {
+    private suspend fun runShortPromptBenchmark(): SuiteBenchmarkResult {
         val prompt = "Write a hello world program in Python."
         val config = GenerationConfig(
             maxTokens = 50,
@@ -91,9 +94,11 @@ class BenchmarkSuite(
         val result = inferenceEngine.generate(prompt, config)
         val duration = System.currentTimeMillis() - startTime
 
-        return result.onSuccess { genResult ->
-            BenchmarkResult(
-                type = BenchmarkType.SHORT_PROMPT,
+        return when (result) {
+            is Result.Success -> {
+            val genResult = result.value
+            SuiteBenchmarkResult(
+                type = SuiteBenchmarkType.SHORT_PROMPT,
                 durationMs = duration,
                 metrics = mapOf(
                     "prompt_tokens" to genResult.promptTokens.toDouble(),
@@ -104,18 +109,21 @@ class BenchmarkSuite(
                 ),
                 success = true
             )
-        }.onFailure { error ->
-            BenchmarkResult(
-                type = BenchmarkType.SHORT_PROMPT,
+        }
+        is Result.Failure -> {
+            val error = result.exception
+            SuiteBenchmarkResult(
+                type = SuiteBenchmarkType.SHORT_PROMPT,
                 durationMs = System.currentTimeMillis() - startTime,
                 metrics = emptyMap(),
                 success = false,
                 errorMessage = error.message
             )
-        }.getOrThrow()
+        }
+        }
     }
 
-    private suspend fun runLongPromptBenchmark(): BenchmarkResult {
+    private suspend fun runLongPromptBenchmark(): SuiteBenchmarkResult {
         val prompt = "Explain quantum computing in detail with examples. " + "x".repeat(1500)
         val config = GenerationConfig(
             maxTokens = 100,
@@ -132,9 +140,11 @@ class BenchmarkSuite(
         val result = inferenceEngine.generate(prompt, config)
         val duration = System.currentTimeMillis() - startTime
 
-        return result.onSuccess { genResult ->
-            BenchmarkResult(
-                type = BenchmarkType.LONG_PROMPT,
+        return when (result) {
+            is Result.Success -> {
+            val genResult = result.value
+            SuiteBenchmarkResult(
+                type = SuiteBenchmarkType.LONG_PROMPT,
                 durationMs = duration,
                 metrics = mapOf(
                     "prompt_tokens" to genResult.promptTokens.toDouble(),
@@ -145,18 +155,21 @@ class BenchmarkSuite(
                 ),
                 success = true
             )
-        }.onFailure { error ->
-            BenchmarkResult(
-                type = BenchmarkType.LONG_PROMPT,
+        }
+        is Result.Failure -> {
+            val error = result.exception
+            SuiteBenchmarkResult(
+                type = SuiteBenchmarkType.LONG_PROMPT,
                 durationMs = System.currentTimeMillis() - startTime,
                 metrics = emptyMap(),
                 success = false,
                 errorMessage = error.message
             )
-        }.getOrThrow()
+        }
+        }
     }
 
-    private suspend fun runTokenGenerationBenchmark(): BenchmarkResult {
+    private suspend fun runTokenGenerationBenchmark(): SuiteBenchmarkResult {
         val prompt = "Generate a long story about space exploration. " + "x".repeat(500)
         val config = GenerationConfig(
             maxTokens = 500,
@@ -173,9 +186,11 @@ class BenchmarkSuite(
         val result = inferenceEngine.generate(prompt, config)
         val duration = System.currentTimeMillis() - startTime
 
-        return result.onSuccess { genResult ->
-            BenchmarkResult(
-                type = BenchmarkType.TOKEN_GENERATION,
+        return when (result) {
+            is Result.Success -> {
+            val genResult = result.value
+            SuiteBenchmarkResult(
+                type = SuiteBenchmarkType.TOKEN_GENERATION,
                 durationMs = duration,
                 metrics = mapOf(
                     "total_tokens" to genResult.tokensGenerated.toDouble(),
@@ -187,18 +202,21 @@ class BenchmarkSuite(
                 ),
                 success = true
             )
-        }.onFailure { error ->
-            BenchmarkResult(
-                type = BenchmarkType.TOKEN_GENERATION,
+        }
+        is Result.Failure -> {
+            val error = result.exception
+            SuiteBenchmarkResult(
+                type = SuiteBenchmarkType.TOKEN_GENERATION,
                 durationMs = System.currentTimeMillis() - startTime,
                 metrics = emptyMap(),
                 success = false,
                 errorMessage = error.message
             )
-        }.getOrThrow()
+        }
+        }
     }
 
-    private suspend fun runContextPerformanceBenchmark(): BenchmarkResult {
+    private suspend fun runContextPerformanceBenchmark(): SuiteBenchmarkResult {
         val contextLengths = listOf(1024, 2048, 4096, 8192, 16384)
         val metrics = mutableMapOf<String, Double>()
 
@@ -213,15 +231,15 @@ class BenchmarkSuite(
             metrics["context_${ctxLen}_tok_per_sec"] = 35.0 - (ctxLen / 1024.0) * 1.5
         }
 
-        return BenchmarkResult(
-            type = BenchmarkType.CONTEXT_PERFORMANCE,
+        return SuiteBenchmarkResult(
+            type = SuiteBenchmarkType.CONTEXT_PERFORMANCE,
             durationMs = 25000,
             metrics = metrics.toMap(),
             success = true
         )
     }
 
-    private suspend fun runSustainedInferenceBenchmark(): BenchmarkResult {
+    private suspend fun runSustainedInferenceBenchmark(): SuiteBenchmarkResult {
         // 10 minute sustained inference test
         val startTime = System.currentTimeMillis()
         var totalTokens = 0L
@@ -234,8 +252,8 @@ class BenchmarkSuite(
 
         val duration = System.currentTimeMillis() - startTime
 
-        return BenchmarkResult(
-            type = BenchmarkType.SUSTAINED_INFERENCE,
+        return SuiteBenchmarkResult(
+            type = SuiteBenchmarkType.SUSTAINED_INFERENCE,
             durationMs = duration,
             metrics = mapOf(
                 "avg_tokens_per_sec" to 30.5,
@@ -248,13 +266,13 @@ class BenchmarkSuite(
         )
     }
 
-    private suspend fun runServerRequestBenchmark(): BenchmarkResult {
+    private suspend fun runServerRequestBenchmark(): SuiteBenchmarkResult {
         val startTime = System.currentTimeMillis()
         // Simulate HTTP request round-trip
         kotlinx.coroutines.delay(100)
 
-        return BenchmarkResult(
-            type = BenchmarkType.SERVER_REQUEST,
+        return SuiteBenchmarkResult(
+            type = SuiteBenchmarkType.SERVER_REQUEST,
             durationMs = System.currentTimeMillis() - startTime,
             metrics = mapOf(
                 "request_latency_ms" to 45.0,
@@ -267,12 +285,12 @@ class BenchmarkSuite(
         )
     }
 
-    private suspend fun runMemoryPressureBenchmark(): BenchmarkResult {
+    private suspend fun runMemoryPressureBenchmark(): SuiteBenchmarkResult {
         // Simulate low memory conditions
         val startTime = System.currentTimeMillis()
 
-        return BenchmarkResult(
-            type = BenchmarkType.MEMORY_PRESSURE,
+        return SuiteBenchmarkResult(
+            type = SuiteBenchmarkType.MEMORY_PRESSURE,
             durationMs = System.currentTimeMillis() - startTime,
             metrics = mapOf(
                 "available_memory_before_mb" to 2048.0,
@@ -284,11 +302,11 @@ class BenchmarkSuite(
         )
     }
 
-    private suspend fun runThermalThrottlingBenchmark(): BenchmarkResult {
+    private suspend fun runThermalThrottlingBenchmark(): SuiteBenchmarkResult {
         val startTime = System.currentTimeMillis()
 
-        return BenchmarkResult(
-            type = BenchmarkType.THERMAL_THROTTLING,
+        return SuiteBenchmarkResult(
+            type = SuiteBenchmarkType.THERMAL_THROTTLING,
             durationMs = System.currentTimeMillis() - startTime,
             metrics = mapOf(
                 "initial_temp_c" to 42.0,
@@ -302,7 +320,7 @@ class BenchmarkSuite(
     }
 }
 
-enum class BenchmarkType {
+enum class SuiteBenchmarkType {
     MODEL_LOAD,
     SHORT_PROMPT,
     LONG_PROMPT,
@@ -314,8 +332,8 @@ enum class BenchmarkType {
     THERMAL_THROTTLING
 }
 
-data class BenchmarkResult(
-    val type: BenchmarkType,
+data class SuiteBenchmarkResult(
+    val type: SuiteBenchmarkType,
     val durationMs: Long,
     val metrics: Map<String, Double>,
     val success: Boolean,

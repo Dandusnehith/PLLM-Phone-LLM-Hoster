@@ -47,7 +47,13 @@
 -dontwarn coil3.**
 -dontwarn kotlinx.serialization.**
 
+# Don't warn about Netty optional dependencies (SSL/native transport, logging)
+-dontwarn io.netty.internal.tcnative.**
+-dontwarn org.apache.log4j.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn org.eclipse.jetty.npn.**
+-dontwarn reactor.blockhound.integration.**
+
 # Optimize
 -optimizationpasses 5
 -allowaccessmodification
--mergespecfiles

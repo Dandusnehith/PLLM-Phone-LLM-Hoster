@@ -1,5 +1,11 @@
 package com.dsdexdev.pllm.feature.server
 
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,13 +36,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dsdexdev.pllm.core.common.StatusType
+import com.dsdexdev.pllm.core.designsystem.components.StatusType
 import com.dsdexdev.pllm.core.designsystem.components.MetricCard
-import com.dsdexdev.pllm.core.designsystem.components.MetricItem
 import com.dsdexdev.pllm.core.designsystem.components.ServerStatusCard
 import com.dsdexdev.pllm.core.designsystem.components.StatusIndicator
 import com.dsdexdev.pllm.core.designsystem.theme.pllmColors
-import com.dsdexdev.pllm.core.designsystem.theme.Typography
+import com.dsdexdev.pllm.core.designsystem.theme.*
 import com.dsdexdev.pllm.server.runtime.PLLMServer
 import kotlinx.coroutines.flow.Flow
 
@@ -45,9 +51,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun ServerScreen(
-    viewModel: com.dsdexdev.pllm.MainViewModel,
+    viewModel: com.dsdexdev.pllm.data.AppDependencies,
     onNavigate: (String) -> Unit
 ) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val context = LocalContext.current
     val colors = pllmColors()
 
@@ -66,8 +73,8 @@ fun ServerScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
             Column {
-                Text("PLLM Server", style = Typography.DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
-                Text("OpenAI-compatible API hosting", style = Typography.BodyMedium, color = colors.textSecondary)
+                Text("PLLM Server", style = DisplaySmall.copy(fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                Text("OpenAI-compatible API hosting", style = BodyMedium, color = colors.textSecondary)
             }
         }
 
@@ -80,9 +87,9 @@ fun ServerScreen(
             currentModel = serverState.currentModel,
             onToggle = {
                 if (serverState.isRunning) {
-                    viewModel.server.stopServer()
+                    scope.launch { viewModel.server.stopServer() }
                 } else {
-                    viewModel.server.startServer()
+                    scope.launch { viewModel.server.startServer() }
                 }
             }
         )
@@ -94,9 +101,9 @@ fun ServerScreen(
                 lanUrl = serverState.lanUrl,
                 apiKey = serverState.apiKey,
                 showApiKey = showApiKey,
-                onCopyLocal = { copyToClipboard(serverState.localUrl) },
-                onCopyLan = { copyToClipboard(serverState.lanUrl) },
-                onCopyKey = { copyToClipboard(serverState.apiKey) },
+                onCopyLocal = { copyToClipboard(context, serverState.localUrl) },
+                onCopyLan = { copyToClipboard(context, serverState.lanUrl) },
+                onCopyKey = { copyToClipboard(context, serverState.apiKey) },
                 onToggleKey = { showApiKey.value = !showApiKey.value }
             )
         }
@@ -126,6 +133,7 @@ fun ServerUrlsSection(
     onToggleKey: () -> Unit
 ) {
     val colors = pllmColors()
+    val context = LocalContext.current
 
     androidx.compose.material3.Card(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -133,13 +141,13 @@ fun ServerUrlsSection(
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("API Endpoints", style = Typography.TitleMedium, color = colors.textPrimary)
+            Text("API Endpoints", style = TitleMedium, color = colors.textPrimary)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
 
             UrlRow(
                 label = "Local",
                 url = localUrl,
-                icon = androidx.compose.material.icons.filed.ScreenLockPortrait,
+                icon = Icons.Default.ScreenLockPortrait,
                 onCopy = onCopyLocal,
                 isPrimary = true
             )
@@ -148,7 +156,7 @@ fun ServerUrlsSection(
                 UrlRow(
                     label = "LAN",
                     url = lanUrl,
-                    icon = androidx.compose.material.icons.filled.Wifi,
+                    icon = Icons.Default.Wifi,
                     onCopy = onCopyLan,
                     isPrimary = false
                 )
@@ -163,8 +171,8 @@ fun ServerUrlsSection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(androidx.compose.material.icons.filed.Key, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
-                    Text("API Key", style = Typography.BodyMedium, color = colors.textPrimary)
+                    Icon(Icons.Default.Key, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
+                    Text("API Key", style = BodyMedium, color = colors.textPrimary)
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -172,11 +180,11 @@ fun ServerUrlsSection(
                 ) {
                     Text(
                         text = if (showApiKey.value) apiKey else "••••••••••••••••",
-                        style = Typography.BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                        style = BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
                         color = colors.textPrimary
                     )
                     androidx.compose.material3.IconButton(onClick = onToggleKey) {
-                        Icon(if (showApiKey.value) androidx.compose.material.icons.filled.VisibilityOff else androidx.compose.material.icons.filled.Visibility, contentDescription = "Toggle visibility", tint = colors.textSecondary)
+                        Icon(if (showApiKey.value) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = "Toggle visibility", tint = colors.textSecondary)
                     }
                     androidx.compose.material3.TextButton(onClick = onCopyKey) {
                         Text("Copy")
@@ -214,8 +222,8 @@ fun UrlRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(label, style = Typography.LabelSmall, color = colors.textTertiary)
-            Text(url, style = Typography.BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textPrimary)
+            Text(label, style = LabelSmall, color = colors.textTertiary)
+            Text(url, style = BodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textPrimary)
         }
         androidx.compose.material3.TextButton(onClick = onCopy) {
             Text("Copy")
@@ -238,34 +246,34 @@ fun ServerConfigSection(
         shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Configuration", style = Typography.TitleMedium, color = colors.textPrimary)
+            Text("Configuration", style = TitleMedium, color = colors.textPrimary)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
 
             ConfigRow(
                 label = "Port",
                 value = serverState.port.toString(),
-                icon = androidx.compose.material.icons.filed.Router,
+                icon = Icons.Default.Router,
                 onEdit = { /* show port dialog */ }
             )
 
             ConfigRow(
                 label = "Bind Address",
                 value = serverState.bindAddress,
-                icon = androidx.compose.material.icons.filed.Public,
+                icon = Icons.Default.Public,
                 onEdit = { /* show bind dialog */ }
             )
 
             ConfigRow(
                 label = "Max Concurrent Requests",
                 value = serverState.maxConcurrentRequests.toString(),
-                icon = androidx.compose.material.icons.filed.People,
+                icon = Icons.Default.People,
                 onEdit = { /* show dialog */ }
             )
 
             ConfigRow(
                 label = "Request Timeout",
                 value = "${serverState.requestTimeoutMs / 1000}s",
-                icon = androidx.compose.material.icons.filed.Timer,
+                icon = Icons.Default.Timer,
                 onEdit = { /* show dialog */ }
             )
 
@@ -304,11 +312,11 @@ fun ConfigRow(
                 Icon(icon, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp).align(Alignment.Center))
             }
             Column {
-                Text(label, style = Typography.LabelMedium, color = colors.textSecondary)
-                Text(value, style = Typography.BodyMedium, color = colors.textPrimary)
+                Text(label, style = LabelMedium, color = colors.textSecondary)
+                Text(value, style = BodyMedium, color = colors.textPrimary)
             }
         }
-        Icon(androidx.compose.material.icons.filed.ChevronRight, contentDescription = null, tint = colors.textTertiary)
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = colors.textTertiary)
     }
 }
 
@@ -326,8 +334,8 @@ fun ServerLogsSection() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Recent Logs", style = Typography.TitleMedium, color = colors.textPrimary)
-                Text("View all", style = Typography.LabelMedium, color = colors.purple500)
+                Text("Recent Logs", style = TitleMedium, color = colors.textPrimary)
+                Text("View all", style = LabelMedium, color = colors.purple500)
             }
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
             LazyColumn(
@@ -342,13 +350,15 @@ fun ServerLogsSection() {
                     "2024-01-15 14:33:12 [INFO] Request: POST /v1/chat/completions",
                     "2024-01-15 14:33:14 [WARN] Slow response detected: 5.1s"
                 )) { log ->
-                    Text(log, style = Typography.BodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textSecondary)
+                    Text(log, style = BodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.textSecondary)
                 }
             }
         }
     }
 }
 
-private fun copyToClipboard(text: String) {
-    // Implementation would use ClipboardManager
+fun copyToClipboard(context: android.content.Context, text: String) {
+    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    val clip = android.content.ClipData.newPlainText("PLLM", text)
+    clipboard.setPrimaryClip(clip)
 }

@@ -1,8 +1,10 @@
 package com.dsdexdev.pllm
 
+import kotlinx.coroutines.launch
+import com.dsdexdev.pllm.core.common.onSuccess
+import com.dsdexdev.pllm.core.common.onFailure
 import android.app.Application
 import android.content.Context
-import androidx.lifecycle.ProcessLifecycleOwner
 import com.dsdexdev.pllm.core.database.DatabaseRepository
 import com.dsdexdev.pllm.core.database.PLLMDatabase
 import com.dsdexdev.pllm.core.device.DeviceDetector
@@ -11,25 +13,19 @@ import com.dsdexdev.pllm.inference.api.InferenceEngine
 import com.dsdexdev.pllm.inference.llama.LlamaCppEngine
 import com.dsdexdev.pllm.inference.llama.LlamaCppEngineFactory
 import com.dsdexdev.pllm.server.runtime.PLLMServer
-import dagger.hilt.android.HiltAndroidApp
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.android.components.ApplicationComponent
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * PLLM Main Application Class
  * Initializes all core components and provides dependency injection
  */
-@HiltAndroidApp
-class PLLMApplication : Application() {
+class PLLMApplication : Application(), com.dsdexdev.pllm.data.AppDependencies {
 
     // Core components
     lateinit var database: PLLMDatabase
-    lateinit var databaseRepository: DatabaseRepository
-    lateinit var deviceDetector: DeviceDetector
-    lateinit var inferenceEngine: InferenceEngine
-    lateinit var server: PLLMServer
+    override lateinit var databaseRepository: DatabaseRepository
+    override lateinit var deviceDetector: DeviceDetector
+    override lateinit var inferenceEngine: InferenceEngine
+    override lateinit var server: PLLMServer
 
     // State
     private var _deviceInfo = com.dsdexdev.pllm.core.common.DeviceInfo()
@@ -111,8 +107,8 @@ class PLLMApplication : Application() {
         }
     }
 
-    fun getDeviceInfo(): com.dsdexdev.pllm.core.common.DeviceInfo = _deviceInfo
-    fun getPerformanceTier(): PerformanceTier? = _performanceTier
+    override fun getDeviceInfo(): com.dsdexdev.pllm.core.common.DeviceInfo = _deviceInfo
+    override fun getPerformanceTier(): PerformanceTier? = _performanceTier
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
@@ -125,19 +121,3 @@ class PLLMApplication : Application() {
     }
 }
 
-/**
- * Hilt Entry Points for non-Hilt classes
- */
-@dagger.hilt.EntryPoint
-@dagger.hilt.InstallIn(ApplicationComponent::class)
-interface ApplicationEntryPoint {
-    val database: PLLMDatabase
-    val databaseRepository: DatabaseRepository
-    val deviceDetector: DeviceDetector
-    val inferenceEngine: InferenceEngine
-    val server: PLLMServer
-}
-
-fun Context.getApplicationEntryPoint(): ApplicationEntryPoint {
-    return EntryPointAccessors.fromApplication(this.applicationContext, ApplicationEntryPoint::class.java)
-}

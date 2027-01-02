@@ -3,6 +3,8 @@ package com.dsdexdev.pllm.feature.automations
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.Serializable
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
@@ -67,7 +69,7 @@ class AutomationEngine(
 
     private fun loadRules() {
         scope.launch {
-            database.automationRuleDao().getEnabled().collect { enabledRules ->
+            database.automationRuleDao().getEnabledFlow().collect { enabledRules ->
                 _rules.value = enabledRules
                 activeRules.clear()
                 enabledRules.forEach { rule ->
@@ -201,7 +203,7 @@ class AutomationEngine(
 
     private fun executeUnloadModel(): ActionResult {
         if (inferenceEngine.state.isModelLoaded) {
-            inferenceEngine.unloadModel()
+            scope.launch { inferenceEngine.unloadModel() }
             return ActionResult(true, "Model unloaded")
         }
         return ActionResult(false, "No model loaded")
@@ -212,10 +214,7 @@ class AutomationEngine(
         val maxConcurrent = config["max_concurrent"]?.toInt() ?: 1
 
         // Update server config
-        server.serverState.value = server.serverState.value.copy(
-            activeConnections = 0 // Would actually set max concurrent
-        )
-        return ActionResult(true, "Request limit set to $maxConcurrent")
+        return ActionResult(false, "Live request-limit updates are not supported")
     }
 
     private fun executeApplyProfile(rule: AutomationRuleEntity): ActionResult {
@@ -241,7 +240,7 @@ class AutomationEngine(
             details = kotlinx.serialization.json.Json.Default.encodeToString(config),
             severity = "info"
         )
-        database.activityLogDao().insert(log)
+        scope.launch { database.activityLogDao().insert(log) }
         return ActionResult(true, "Event logged")
     }
 
@@ -274,7 +273,7 @@ class AutomationEngine(
             details = kotlinx.serialization.json.Json.Default.encodeToString(execution),
             severity = if (execution.success) "info" else "warning"
         )
-        database.activityLogDao().insert(log)
+        scope.launch { database.activityLogDao().insert(log) }
     }
 
     // Manual rule execution
@@ -307,7 +306,7 @@ class AutomationEngine(
     // Delete rule
     fun deleteRule(ruleId: String) {
         scope.launch {
-            database.automationRuleDao().delete(AutomationRuleEntity(id = ruleId))
+            database.automationRuleDao().getById(ruleId)?.let { database.automationRuleDao().delete(it) }
             activeRules.remove(ruleId)
         }
     }
@@ -336,6 +335,7 @@ data class ActionResult(
     val message: String
 )
 
+@Serializable
 data class AutomationExecution(
     val ruleId: String,
     val ruleName: String,
