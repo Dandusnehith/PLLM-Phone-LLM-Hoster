@@ -172,6 +172,7 @@ sealed class InferenceError(message: String, cause: Throwable? = null) : Excepti
     data class NotLoaded(override val message: String) : InferenceError(message)
     data class Cancelled(override val message: String) : InferenceError(message)
     data class TokenizationFailed(override val message: String, override val cause: Throwable? = null) : InferenceError(message, cause)
+    data class InitializationFailed(override val message: String, override val cause: Throwable? = null) : InferenceError(message, cause)
 }
 
 /**

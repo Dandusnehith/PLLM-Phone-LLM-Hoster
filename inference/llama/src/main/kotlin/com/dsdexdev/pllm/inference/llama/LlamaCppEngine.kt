@@ -27,8 +27,13 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
         private var libraryLoaded = false
         fun loadLibrary() {
             if (!libraryLoaded) {
-                System.loadLibrary("pllm_inference")
-                libraryLoaded = true
+                try {
+                    System.loadLibrary("pllm_inference")
+                    libraryLoaded = true
+                } catch (e: UnsatisfiedLinkError) {
+                    // Library not found - will be handled gracefully
+                    libraryLoaded = false
+                }
             }
         }
     }
@@ -66,6 +71,7 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     private val generationJob = Job()
     private val scope = CoroutineScope(Dispatchers.IO + generationJob)
     private var isInitialized = false
+    private var initializationError: String? = null
 
     interface StreamCallback {
         fun onToken(token: String)
@@ -74,22 +80,45 @@ class LlamaCppEngine(private val context: Context) : InferenceEngine {
     }
 
     init {
+        // Load library but defer native initialization to when actually needed
         LlamaCppEngine.loadLibrary()
-        initialize()
+        // Don't call initialize() here - do it lazily when needed
     }
 
-    private fun initialize() {
-        run {
+    private fun ensureInitialized(): Result<Unit> {
+        if (isInitialized) return Result.Success(Unit)
+
+        if (initializationError != null) {
+            return Result.Failure(InferenceError.InitializationFailed(initializationError!!))
+        }
+
+        if (!libraryLoaded) {
+            initializationError = "Native library not loaded"
+            _state.value = _state.value.copy(lastError = initializationError)
+            return Result.Failure(InferenceError.InitializationFailed(initializationError!!))
+        }
+
+        return try {
             val result = nativeInit()
-            isInitialized = result == 0
-            if (!isInitialized) {
-                _state.value = _state.value.copy(lastError = "Failed to initialize llama.cpp (code: $result)")
+            if (result == 0) {
+                isInitialized = true
+                Result.Success(Unit)
+            } else {
+                initializationError = "Failed to initialize llama.cpp (code: $result)"
+                _state.value = _state.value.copy(lastError = initializationError)
+                Result.Failure(InferenceError.InitializationFailed(initializationError!!))
             }
+        } catch (e: Exception) {
+            initializationError = "Native initialization crashed: ${e.message}"
+            _state.value = _state.value.copy(lastError = initializationError)
+            Result.Failure(InferenceError.InitializationFailed(initializationError!!))
         }
     }
 
     override suspend fun loadModel(model: ModelInfo, settings: InferenceSettings): Result<Unit> = Result.runCatching {
-        if (!isInitialized) throw InferenceError.ModelLoadFailed("Engine not initialized")
+        // Initialize native backend on first model load
+        ensureInitialized().getOrThrow()
+
         if (state.isModelLoaded) throw InferenceError.AlreadyLoaded("Model already loaded: ${currentModel?.name}")
 
         val modelPath = model.localPath ?: throw InferenceError.ModelNotFound("Model path not available: ${model.id}")

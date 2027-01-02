@@ -1,0 +1,12 @@
+{
+  "name": "Allow Tags",
+  "target": "tag",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/tags/*"],
+      "exclude": []
+    }
+  },
+  "rules": []
+}

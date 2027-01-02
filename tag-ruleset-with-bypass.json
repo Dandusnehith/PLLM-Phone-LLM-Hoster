@@ -1,0 +1,19 @@
+{
+  "name": "Allow Tag Creation",
+  "target": "tag",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/tags/v*"],
+      "exclude": []
+    }
+  },
+  "rules": [],
+  "bypass_actors": [
+    {
+      "actor_id": 1,
+      "actor_type": "Organization",
+      "bypass_mode": "pull_request"
+    }
+  ]
+}

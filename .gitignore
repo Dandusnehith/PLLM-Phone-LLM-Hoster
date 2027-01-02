@@ -98,3 +98,7 @@ coverage/
 
 # Kotlin
 *.kt.metadata
+# Keystore passwords (never commit these)
+keystore.properties
+*.jks
+*.keystore

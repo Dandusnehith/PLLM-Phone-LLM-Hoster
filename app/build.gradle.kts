@@ -6,10 +6,29 @@ plugins {
     id("kotlin-kapt")
 }
 
+import java.util.Properties
+import java.io.FileInputStream
+
 android {
     namespace = "com.dsdexdev.pllm"
     compileSdk = 34
     ndkVersion = "27.0.12077973"
+
+    // Load signing config from keystore.properties if it exists
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties()
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file(keystoreProperties.getProperty("storeFile") ?: "pllm-release.jks")
+            storePassword = keystoreProperties.getProperty("storePassword") ?: ""
+            keyAlias = keystoreProperties.getProperty("keyAlias") ?: "pllm"
+            keyPassword = keystoreProperties.getProperty("keyPassword") ?: ""
+        }
+    }
 
     defaultConfig {
         applicationId = "com.dsdexdev.pllm"
@@ -37,6 +56,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
         }
         create("unsignedRelease") {
             initWith(getByName("release"))
